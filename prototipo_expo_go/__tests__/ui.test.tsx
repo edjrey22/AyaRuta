@@ -34,10 +34,9 @@ test('buscar un lugar de OSM calcula la ruta dinámica', async () => {
   await fireEvent.changeText(screen.getByTestId('campo-busqueda'), 'universidad nacional');
   const item = screen.getAllByText(/Universidad Nacional/)[0];
   await fireEvent.press(item);
-  expect(screen.getByText(/Llegas/)).toBeTruthy();
-  expect(screen.getByText('demora por tráfico')).toBeTruthy();
-  await fireEvent.press(screen.getByTestId('alternar-habitual'));
-  expect(screen.getByText('Ver habitual')).toBeTruthy();
+  expect(screen.getByText(/^Llegas \d/)).toBeTruthy();
+  expect(screen.queryByText(/demora por tráfico|tramos saturados|avisos evitados/)).toBeNull();
+  expect(screen.getByText(/Ahorras \d+ min|Es el camino más rápido|Evitas:/)).toBeTruthy();
   await fireEvent.press(screen.getByTestId('nueva-ruta'));
   expect(screen.getByText('¿A dónde vas?')).toBeTruthy();
 });
@@ -69,4 +68,11 @@ test('las capas y la vista 3D se pueden alternar', async () => {
   await fireEvent.press(screen.getByTestId('vista-3d'));
   expect(screen.getByText('3D')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('mi-ubicacion'));
+});
+
+test('la frase de la ruta es sencilla', () => {
+  const { routeReason } = require('../src/screens/MapScreen');
+  expect(routeReason(600, 420, null).text).toBe('Ahorras 3 min frente al camino de siempre');
+  expect(routeReason(400, 400, null).text).toBe('Es el camino más rápido ahora');
+  expect(routeReason(600, 420, 'Pasacalle en Jr. 28 de Julio').text).toBe('Evitas: Pasacalle en Jr. 28 de Julio');
 });

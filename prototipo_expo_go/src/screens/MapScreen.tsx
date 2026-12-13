@@ -6,7 +6,7 @@ import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chip, Fab, Ramp, Stat, T } from '../components/ui';
 import { ALERT_KINDS } from '../domain/alerts';
-import { clock, dec, distance, minutes, savingText } from '../domain/format';
+import { clock, dec, distance, minutes } from '../domain/format';
 import { PLAZA_MAYOR, searchPlaces, type Place } from '../domain/places';
 import type { Alert, LngLat } from '../domain/types';
 import { useAyaRuta, type Horizon, type Options } from '../hooks/useAyaRuta';
@@ -16,9 +16,9 @@ import { color, font, radius, shadow, size } from '../theme/tokens';
 
 const HORIZONS: { v: Horizon; label: string }[] = [
   { v: 0, label: 'Ahora' },
-  { v: 15, label: '+15 min' },
-  { v: 30, label: '+30 min' },
-  { v: 60, label: '+60 min' },
+  { v: 15, label: 'En 15 min' },
+  { v: 30, label: 'En 30 min' },
+  { v: 60, label: 'En 1 h' },
 ];
 
 type Layers = { traffic: boolean; signals: boolean; alerts: boolean };
@@ -36,7 +36,6 @@ export default function MapScreen(props: { options?: Options }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [reporting, setReporting] = useState(false);
-  const [showUsual, setShowUsual] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(true);
   const lastPress = useRef<LngLat | null>(null);
 
@@ -65,12 +64,15 @@ export default function MapScreen(props: { options?: Options }) {
     map.current?.send({ type: 'setPins', origin: a.origin.at, dest: a.dest?.at ?? null });
     map.current?.send({
       type: 'setRoutes',
-      usual: a.routes && showUsual ? a.routes.usual.coords : null,
+      usual:
+        a.routes && a.routes.usual.timeS - a.routes.dynamic.timeS >= 30 && a.routes.usual.edges.join() !== a.routes.dynamic.edges.join()
+          ? a.routes.usual.coords
+          : null,
       dynamic: a.routes?.dynamic.coords ?? null,
       fit: true,
       bottom: 360,
     });
-  }, [ready, a.routes, a.origin, a.dest, showUsual]);
+  }, [ready, a.routes, a.origin, a.dest]);
 
   useEffect(() => {
     if (ready) map.current?.send({ type: 'setLayers', ...layers });
@@ -184,13 +186,14 @@ export default function MapScreen(props: { options?: Options }) {
         </Pressable>
 
         {hasRoute ? (
-          <RouteSheet a={a} open={sheetOpen} showUsual={showUsual} onToggleUsual={() => setShowUsual((s) => !s)} />
+          <RouteSheet a={a} open={sheetOpen} />
         ) : (
           <ExploreSheet a={a} open={sheetOpen} />
         )}
 
         {sheetOpen ? (
           <View style={st.horizons}>
+            <T s={size.xs} bold c={color.inkMuted}>Salir</T>
             {HORIZONS.map((h) => (
               <Chip key={h.v} testID={`horizonte-${h.v}`} label={h.label} active={a.horizon === h.v} onPress={() => a.setHorizon(h.v)} />
             ))}
@@ -301,35 +304,38 @@ function ExploreSheet({ a, open }: { a: A; open: boolean }) {
   );
 }
 
-function RouteSheet({ a, open, showUsual, onToggleUsual }: { a: A; open: boolean; showUsual: boolean; onToggleUsual: () => void }) {
+/** Frase única y sencilla que explica por qué conviene la ruta. */
+export function routeReason(usualS: number, dynS: number, avoidedTitle: string | null): { icon: 'campaign' | 'bolt' | 'check-circle'; text: string } {
+  if (avoidedTitle) return { icon: 'campaign', text: `Evitas: ${avoidedTitle}` };
+  const saved = Math.round((usualS - dynS) / 60);
+  if (saved >= 1) return { icon: 'bolt', text: `Ahorras ${saved} min frente al camino de siempre` };
+  return { icon: 'check-circle', text: 'Es el camino más rápido ahora' };
+}
+
+function RouteSheet({ a, open }: { a: A; open: boolean }) {
   const r = a.routes!;
   const d = r.dynamic;
-  const avoided = a.alerts.filter((x) => r.usual.coords.some((p) => Math.abs(p[0] - x.at[0]) < 0.0006 && Math.abs(p[1] - x.at[1]) < 0.0006)).length;
+  const near = (x: Alert, coords: LngLat[]) => coords.some((p) => Math.abs(p[0] - x.at[0]) < 0.0006 && Math.abs(p[1] - x.at[1]) < 0.0006);
+  const avoided = a.alerts.find((x) => near(x, r.usual.coords) && !near(x, d.coords)) ?? null;
+  const reason = routeReason(r.usual.timeS, d.timeS, avoided?.title ?? null);
+  const time = minutes(d.timeS);
   return (
     <View style={{ gap: 10 }}>
-      <View style={st.row}>
+      <View style={[st.row, { alignItems: 'flex-end' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, flex: 1 }}>
-          <T s={size.xl} bold style={{ lineHeight: size.xl + 2 }}>{minutes(d.timeS).replace(' min', '')}</T>
-          <T s={size.md} bold style={{ marginBottom: 4 }}>{minutes(d.timeS).includes('min') ? 'min' : ''}</T>
+          <T s={size.xl} bold style={{ lineHeight: size.xl + 2 }}>{time.replace(' min', '')}</T>
+          <T s={size.md} bold style={{ marginBottom: 4 }}>{time.includes('min') ? 'min' : ''}</T>
         </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <T c={color.inkMuted}>Llegas {clock(a.hour + d.timeS / 3600)}</T>
-          <T c={color.inkMuted}>{distance(d.lengthM)}</T>
-        </View>
+        <T c={color.inkMuted} style={{ marginBottom: 6 }}>Llegas {clock(a.hour + d.timeS / 3600)} · {distance(d.lengthM)}</T>
       </View>
-      <T bold c={color.ok}>{savingText(r.usual.timeS, d.timeS)}</T>
-      <T s={size.xs} c={color.inkMuted} lines={1}>De {a.origin.name} a {a.dest!.name}</T>
+      <View style={[st.row, { gap: 8 }]}>
+        <MaterialIcons name={reason.icon} size={20} color={color.ok} />
+        <T bold c={color.ok} style={{ flex: 1 }}>{reason.text}</T>
+      </View>
       {open ? (
         <>
-          <View style={st.row}>
-            <Stat value={minutes(d.delayS)} label="demora por tráfico" />
-            <Stat value={`${Math.round(d.saturatedPct)} %`} label="del trayecto con tráfico intenso" />
-            <Stat value={String(avoided)} label="avisos evitados" />
-          </View>
-          <View style={[st.row, { gap: 10 }]}>
-            <Button testID="alternar-habitual" kind="secondary" flex label={showUsual ? 'Ocultar habitual' : 'Ver habitual'} onPress={onToggleUsual} />
-            <Button testID="nueva-ruta" label="Nueva ruta" icon="search" onPress={() => a.setDest(null)} />
-          </View>
+          <T s={size.xs} c={color.inkMuted} lines={1}>Hacia {a.dest!.name}</T>
+          <Button testID="nueva-ruta" kind="secondary" label="Cambiar destino" icon="search" onPress={() => a.setDest(null)} />
         </>
       ) : null}
     </View>
@@ -385,7 +391,7 @@ const st = StyleSheet.create({
   sheetFabs: { position: 'absolute', right: 16, top: -124, gap: 12 },
   handleArea: { alignItems: 'center', paddingVertical: 10 },
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: color.line },
-  horizons: { flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap' },
+  horizons: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: color.surface },
   input: { flex: 1, fontFamily: font.regular, fontSize: size.sm, color: color.ink, height: 48 },

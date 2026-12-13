@@ -67,7 +67,7 @@ src/map/mapHtml.ts           página MapLibre GL JS: edificios 3D, tráfico, rut
 src/map/Map3D.tsx            WebView (Android/iOS); Map3D.web.tsx usa un iframe en la web
 src/hooks/useAyaRuta.ts      estado: datos, hora y pronóstico, avisos, rutas
 src/screens/MapScreen.tsx    interfaz tipo Google Maps
-__tests__/                   23 pruebas (ecuaciones, grafo real, servicios, interfaz)
+__tests__/                   24 pruebas (ecuaciones, grafo real, servicios, interfaz)
 docs/capturas/               capturas de la versión web
 docs/logo/                   logo de Ruta (SVG y PNG); los íconos de la app están en assets/
 ```
@@ -77,7 +77,7 @@ por eso el mapa es MapLibre GL JS dentro de `react-native-webview`, que sí vien
 
 ## Verificación
 
-- `npm test`: 23 pruebas pasan; cobertura de líneas 86 %.
+- `npm test`: 24 pruebas pasan; cobertura de líneas 87 %.
 - `npx tsc --noEmit`: sin errores.
 - `npx expo export --platform android`: el paquete Hermes compila (3,1 MB).
 - En la red de OSM, a las 18:30, la ruta de la Plaza Mayor al noreste tarda 6,8 min frente a 7,4 min de la

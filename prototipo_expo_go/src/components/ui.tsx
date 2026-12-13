@@ -79,7 +79,7 @@ export function Ramp({ colors, left, right }: { colors: string[]; left: string; 
 }
 
 const st = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: color.surface, ...shadow, shadowOpacity: 0.12, elevation: 3 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: color.surface, ...shadow, shadowOpacity: 0.12, elevation: 3 },
   chipOn: { backgroundColor: color.ink },
   fab: { width: touch, height: touch, borderRadius: touch / 2, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', ...shadow },
   btn: { height: touch, borderRadius: radius.pill, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
