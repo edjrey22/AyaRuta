@@ -1,4 +1,4 @@
-/** Tokens del sistema de diseño AyaRuta (los mismos del aplicativo y del archivo de Figma). */
+/** Tokens del sistema de diseño de Ruta (los mismos del aplicativo y del archivo de Figma). */
 export const color = {
   mist: '#EEF2F6',
   surface: '#FFFFFF',

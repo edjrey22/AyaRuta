@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chip, Fab, Ramp, Stat, T } from '../components/ui';
 import { ALERT_KINDS } from '../domain/alerts';
@@ -11,7 +11,7 @@ import { PLAZA_MAYOR, searchPlaces, type Place } from '../domain/places';
 import type { Alert, LngLat } from '../domain/types';
 import { useAyaRuta, type Horizon, type Options } from '../hooks/useAyaRuta';
 import { Map3D, type Map3DHandle } from '../map/Map3D';
-import { hexPayload, networkSegments, segmentLevels, type MapEvent } from '../map/payloads';
+import { networkSegments, segmentLevels, type MapEvent } from '../map/payloads';
 import { color, font, radius, shadow, size } from '../theme/tokens';
 
 const HORIZONS: { v: Horizon; label: string }[] = [
@@ -21,7 +21,7 @@ const HORIZONS: { v: Horizon; label: string }[] = [
   { v: 60, label: '+60 min' },
 ];
 
-type Layers = { traffic: boolean; hex: boolean; signals: boolean; alerts: boolean };
+type Layers = { traffic: boolean; signals: boolean; alerts: boolean };
 
 export default function MapScreen(props: { options?: Options }) {
   const insets = useSafeAreaInsets();
@@ -32,7 +32,7 @@ export default function MapScreen(props: { options?: Options }) {
   const [mapError, setMapError] = useState<string | null>(null);
   const [is3D, setIs3D] = useState(true);
   const [bearing, setBearing] = useState(-18);
-  const [layers, setLayers] = useState<Layers>({ traffic: true, hex: true, signals: true, alerts: true });
+  const [layers, setLayers] = useState<Layers>({ traffic: true, signals: true, alerts: true });
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [reporting, setReporting] = useState(false);
@@ -49,12 +49,12 @@ export default function MapScreen(props: { options?: Options }) {
     map.current?.send({ type: 'setSignals', points: a.snap.signals });
   }, [ready, net, a.snap]);
 
-  // Estado del tráfico y mapa de calor: cada vez que cambian la hora, la lluvia o los avisos.
+  // Estado del tráfico: cada vez que cambian la hora, la lluvia o los avisos.
+  // El análisis espacial (H3 y Gi*) es interno: no se dibuja, solo alimenta el resumen de la hoja inferior.
   useEffect(() => {
     if (!ready) return;
     map.current?.send({ type: 'setLevels', levels: segmentLevels(net.members, a.states, net.segments.map((x) => x.m)) });
-    map.current?.send({ type: 'setHex', cells: hexPayload(a.cells) });
-  }, [ready, net, a.states, a.cells]);
+  }, [ready, net, a.states]);
 
   useEffect(() => {
     if (ready) map.current?.send({ type: 'setAlerts', alerts: a.alerts.map((x) => ({ at: x.at, title: x.title })) });
@@ -132,7 +132,7 @@ export default function MapScreen(props: { options?: Options }) {
       {/* Barra de búsqueda y capas */}
       <View style={[st.top, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <Pressable testID="buscar" style={st.search} onPress={() => setSearching(true)} accessibilityRole="search">
-          <View style={st.logo}><MaterialIcons name="hexagon" size={22} color={color.heat[3]} /></View>
+          <Image source={require('../../assets/logo.png')} style={st.logo} accessibilityLabel="Ruta" />
           <T s={size.sm} c={a.dest ? color.ink : color.inkMuted} lines={1} style={{ flex: 1 }}>
             {a.dest ? a.dest.name : '¿A dónde vas?'}
           </T>
@@ -145,9 +145,8 @@ export default function MapScreen(props: { options?: Options }) {
           )}
         </Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-          <Chip testID="capa-trafico" label="Tráfico" icon="traffic" active={layers.traffic} onPress={() => setLayers((l) => ({ ...l, traffic: !l.traffic }))} />
-          <Chip testID="capa-hex" label="Mapa de calor 3D" icon="hexagon" active={layers.hex} onPress={() => setLayers((l) => ({ ...l, hex: !l.hex }))} />
-          <Chip testID="capa-semaforos" label="Semáforos" icon="circle" active={layers.signals} onPress={() => setLayers((l) => ({ ...l, signals: !l.signals }))} />
+          <Chip testID="capa-trafico" label="Tráfico" icon="directions-car" active={layers.traffic} onPress={() => setLayers((l) => ({ ...l, traffic: !l.traffic }))} />
+          <Chip testID="capa-semaforos" label="Semáforos" icon="traffic" active={layers.signals} onPress={() => setLayers((l) => ({ ...l, signals: !l.signals }))} />
           <Chip testID="capa-avisos" label="Avisos" icon="campaign" active={layers.alerts} onPress={() => setLayers((l) => ({ ...l, alerts: !l.alerts }))} />
         </ScrollView>
         <View style={st.rightFabs} pointerEvents="box-none">
@@ -222,7 +221,7 @@ export default function MapScreen(props: { options?: Options }) {
             keyExtractor={(p) => p.id}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingVertical: 8 }}
-            ListEmptyComponent={<T c={color.inkMuted} style={{ padding: 24 }}>No encontramos ese lugar en OpenStreetMap. Prueba con otra calle o toca el mapa para marcar el destino.</T>}
+            ListEmptyComponent={<T c={color.inkMuted} style={{ padding: 24 }}>No encontramos ese lugar. Prueba con otra calle o toca el mapa para marcar el destino.</T>}
             renderItem={({ item }) => (
               <Pressable testID={`lugar-${item.id}`} onPress={() => choose(item)} style={({ pressed }) => [st.result, pressed && { backgroundColor: color.mist }]}>
                 <View style={st.resultIcon}>
@@ -256,7 +255,25 @@ export default function MapScreen(props: { options?: Options }) {
 
 type A = ReturnType<typeof useAyaRuta>;
 
+function trafficWord(share: number): { word: string; c: string } {
+  if (share < 0.05) return { word: 'Fluido', c: color.traffic[0] };
+  if (share < 0.15) return { word: 'Moderado', c: color.traffic[2] };
+  return { word: 'Intenso', c: color.traffic[4] };
+}
+
 function ExploreSheet({ a, open }: { a: A; open: boolean }) {
+  // Proporción de vías principales con X ≥ 0,85 (tráfico intenso).
+  const share = useMemo(() => {
+    let tot = 0;
+    let hi = 0;
+    a.graph.edges.forEach((e, i) => {
+      if (e.cls !== 'primary' && e.cls !== 'secondary' && e.cls !== 'tertiary') return;
+      tot += e.lengthM;
+      if (a.states[i].vc >= 0.85) hi += e.lengthM;
+    });
+    return tot ? hi / tot : 0;
+  }, [a.graph, a.states]);
+  const tw = trafficWord(share);
   return (
     <View style={{ gap: 12 }}>
       <View style={st.row}>
@@ -266,18 +283,18 @@ function ExploreSheet({ a, open }: { a: A; open: boolean }) {
       {open ? (
         <>
           <View style={st.row}>
-            <Stat value={String(a.hotCount)} label="puntos críticos (Gi*, 99 %)" />
-            <Stat value={`${dec(a.rainMm)} mm`} label="lluvia (Open-Meteo)" />
-            <Stat value={String(a.snap.signals.length)} label="semáforos en OSM" />
+            <View style={{ flex: 1.4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: tw.c }} />
+                <T s={size.md} bold>{tw.word}</T>
+              </View>
+              <T s={size.xs} c={color.inkMuted}>tráfico en avenidas</T>
+            </View>
+            <Stat value={String(a.alerts.length)} label="avisos activos" />
+            <Stat value={a.rainMm >= 0.1 ? `${dec(a.rainMm)} mm` : 'Sin lluvia'} label="clima ahora" />
           </View>
           <Ramp colors={color.traffic} left="Fluido" right="Detenido" />
-          <Ramp colors={color.heat} left="Normal" right="Crítico" />
-          <T s={size.xs} c={color.inkMuted}>
-            La altura de cada columna es la congestión de la celda H3 y el color, su significancia Gi*. Toca el mapa o busca un lugar para calcular la ruta.
-          </T>
-          <T s={11} c={color.inkMuted}>
-            Red vial: {a.snap.meta.fuente}, {a.source === 'en vivo' ? 'descargada ahora' : `al ${a.snap.meta.fecha}`}. {a.snap.meta.licencia}. Demanda de tráfico simulada con el perfil horario y los lugares de OSM.
-          </T>
+          <T s={size.xs} c={color.inkMuted}>Busca un lugar o toca el mapa para ver la ruta más rápida.</T>
         </>
       ) : null}
     </View>
@@ -306,7 +323,7 @@ function RouteSheet({ a, open, showUsual, onToggleUsual }: { a: A; open: boolean
         <>
           <View style={st.row}>
             <Stat value={minutes(d.delayS)} label="demora por tráfico" />
-            <Stat value={`${Math.round(d.saturatedPct)} %`} label="tramos saturados" />
+            <Stat value={`${Math.round(d.saturatedPct)} %`} label="del trayecto con tráfico intenso" />
             <Stat value={String(avoided)} label="avisos evitados" />
           </View>
           <View style={[st.row, { gap: 10 }]}>
@@ -359,7 +376,7 @@ const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F2F1EE' },
   top: { position: 'absolute', left: 0, right: 0, top: 0 },
   search: { height: 52, borderRadius: radius.pill, backgroundColor: color.surface, marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10, ...shadow },
-  logo: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#FBEFF3', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 30, height: 30 },
   chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   rightFabs: { alignItems: 'flex-end', paddingRight: 16, gap: 12 },
   banner: { position: 'absolute', left: 16, right: 80, flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: color.ink, borderRadius: 12, padding: 10 },

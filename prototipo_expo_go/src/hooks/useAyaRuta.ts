@@ -89,7 +89,7 @@ export function useAyaRuta(opts: Options = {}) {
         setSnap(s);
         setSource('en vivo');
       })
-      .catch(() => setNotice('Sin acceso a Overpass: se usa el extracto de OpenStreetMap incluido en la app.'));
+      .catch(() => setNotice('Sin conexión: se usa el mapa de Ayacucho guardado en la app.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

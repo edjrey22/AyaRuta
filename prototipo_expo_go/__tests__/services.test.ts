@@ -5,7 +5,6 @@ import snapshot from '../src/data/ayacucho_osm.json';
 import type { OsmSnapshot } from '../src/domain/types';
 import { fetchOsm, fetchRain, overpassQuery, parseOverpass } from '../src/services/openData';
 import { buildMapHtml } from '../src/map/mapHtml';
-import { hexHeight, zClass } from '../src/map/payloads';
 
 const BBOX: [number, number, number, number] = [-74.245, -13.185, -74.2, -13.14];
 
@@ -70,11 +69,9 @@ test('formatos en español', () => {
   expect(savingText(600, 420)).toBe('3 min menos que tu ruta habitual');
 });
 
-test('página del mapa y codificación de columnas', () => {
+test('página del mapa con edificios 3D y sin figuras internas', () => {
   const html = buildMapHtml({ center: [-74.22, -13.16] });
   expect(html).toContain('maplibre-gl@');
   expect(html).toContain('fill-extrusion');
-  expect(zClass(3)).toBe(4);
-  expect(zClass(-1)).toBe(0);
-  expect(hexHeight(1.3)).toBeGreaterThan(hexHeight(0.6));
+  expect(html).not.toContain("source:'hex'");
 });

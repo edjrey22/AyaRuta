@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "AyaRuta 3D",
-    "slug": "ayaruta-prototipo-3d",
+    "name": "Ruta",
+    "slug": "ruta-prototipo-3d",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -9,12 +9,12 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "AyaRuta usa tu ubicación como punto de partida de la ruta."
+        "NSLocationWhenInUseUsageDescription": "Ruta usa tu ubicación como punto de partida."
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FBEFF3",
+        "backgroundColor": "#14213D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,15 +28,20 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "backgroundColor": "#F2F1EE",
+    "backgroundColor": "#14213D",
     "plugins": [
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "AyaRuta usa tu ubicación como punto de partida de la ruta."
+          "locationWhenInUsePermission": "Ruta usa tu ubicación como punto de partida."
         }
       ],
       "expo-font"
-    ]
+    ],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#14213D"
+    }
   }
 }

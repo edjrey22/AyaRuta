@@ -16,8 +16,8 @@ async function setup(hour = 18) {
 test('muestra el estado del tráfico de Ayacucho a la hora local', async () => {
   await setup(18);
   expect(screen.getByText('Ayacucho, 18:00')).toBeTruthy();
-  expect(screen.getByText('puntos críticos (Gi*, 99 %)')).toBeTruthy();
-  expect(screen.getByText('69')).toBeTruthy();
+  expect(screen.getByText('avisos activos')).toBeTruthy();
+  expect(screen.getByText('tráfico en avenidas')).toBeTruthy();
   expect(screen.getByTestId('mapa-3d')).toBeTruthy();
 });
 
@@ -63,8 +63,9 @@ test('reportar un aviso exige tipo o descripción y luego se publica', async () 
 
 test('las capas y la vista 3D se pueden alternar', async () => {
   await setup(18);
-  await fireEvent.press(screen.getByTestId('capa-hex'));
-  expect(screen.getByTestId('capa-hex').props.accessibilityState.checked).toBe(false);
+  await fireEvent.press(screen.getByTestId('capa-semaforos'));
+  expect(screen.getByTestId('capa-semaforos').props.accessibilityState.checked).toBe(false);
+  expect(screen.queryByText(/Gi\*|H3/)).toBeNull();
   await fireEvent.press(screen.getByTestId('vista-3d'));
   expect(screen.getByText('3D')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('mi-ubicacion'));

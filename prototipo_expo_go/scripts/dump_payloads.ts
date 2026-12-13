@@ -6,7 +6,7 @@ import { heatCells } from '../src/domain/hex';
 import { compareRoutes } from '../src/domain/routing';
 import { attraction, computeStates } from '../src/domain/traffic';
 import type { OsmSnapshot } from '../src/domain/types';
-import { hexPayload, networkSegments, segmentLevels } from '../src/map/payloads';
+import { networkSegments, segmentLevels } from '../src/map/payloads';
 
 const snap = snapshot as unknown as OsmSnapshot;
 const t0 = Date.now();
@@ -22,7 +22,6 @@ const t3 = Date.now();
 const msgs = [
   { type: 'setNetwork', segments: net.segments },
   { type: 'setLevels', levels: segmentLevels(net.members, states, net.segments.map((x) => x.m)) },
-  { type: 'setHex', cells: hexPayload(cells) },
   { type: 'setSignals', points: snap.signals },
   { type: 'setPins', origin: [-74.22584, -13.16027], dest: r.dynamic.coords[r.dynamic.coords.length - 1] },
   { type: 'setRoutes', usual: r.usual.coords, dynamic: r.dynamic.coords, fit: true, bottom: 360 },

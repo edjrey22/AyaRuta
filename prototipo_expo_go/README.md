@@ -1,17 +1,19 @@
-# AyaRuta 3D: prototipo para Expo Go
+# Ruta: prototipo 3D para Expo Go
 
-Prototipo ejecutable del aplicativo AyaRuta. Funciona en el teléfono con **Expo Go**, sin servidor propio:
+![Logo de Ruta](docs/logo/ruta_logo_horizontal.png)
+
+Prototipo ejecutable del aplicativo **Ruta** (antes AyaRuta). Funciona en el teléfono con **Expo Go**, sin servidor propio:
 toda la lógica de la tesis (BPR, demora del HCM, H3 + Getis-Ord Gi\*, A\* con peso dinámico y avisos)
 corre en el dispositivo sobre la red vial real de Ayacucho tomada de OpenStreetMap.
 
 Aspecto tipo Google Maps (barra de búsqueda, capas, botones flotantes y hoja inferior) con enfoque 3D:
 
 - Cámara inclinada 58° con **edificios extruidos** de OpenStreetMap (teselas vectoriales de OpenFreeMap).
-- **Columnas hexagonales H3** sobre el mapa: la altura es la congestión de la celda (X = v/c) y el color,
-  su significancia Gi\* (rampa de cochinilla del sistema de diseño). Solo se levantan las celdas con z ≥ 1.
 - **Líneas de tráfico** de verde a rojo, como en los navegadores; las calles locales fluidas no se pintan.
 - Ruta dinámica (azul) frente a la ruta habitual (gris discontinua), con tiempo, llegada, demora por tráfico,
   tramos saturados y avisos evitados.
+- Resumen en lenguaje sencillo (tráfico en avenidas, zonas con tráfico intenso, clima). El análisis espacial
+  H3 + Gi\* corre por dentro y no se dibuja: el usuario solo ve el mapa, el tráfico y su ruta.
 - Pronóstico a +15, +30 y +60 min, lluvia de Open-Meteo, semáforos, búsqueda de calles y lugares,
   reporte de avisos (cierre, marcha, obra, pasacalle, accidente) y botón 2D/3D.
 
@@ -61,12 +63,13 @@ App.tsx                      fuentes Atkinson Hyperlegible y pantalla principal
 src/domain/                  graph (OSM → grafo), traffic (BPR, HCM, lluvia, avisos),
                              hex (H3 + Gi*), routing (A*, peso dinámico), places, alerts, format
 src/services/openData.ts     Overpass (OSM) y Open-Meteo
-src/map/mapHtml.ts           página MapLibre GL JS: edificios 3D, columnas H3, tráfico, rutas
+src/map/mapHtml.ts           página MapLibre GL JS: edificios 3D, tráfico, rutas, semáforos y avisos
 src/map/Map3D.tsx            WebView (Android/iOS); Map3D.web.tsx usa un iframe en la web
 src/hooks/useAyaRuta.ts      estado: datos, hora y pronóstico, avisos, rutas
 src/screens/MapScreen.tsx    interfaz tipo Google Maps
 __tests__/                   23 pruebas (ecuaciones, grafo real, servicios, interfaz)
 docs/capturas/               capturas de la versión web
+docs/logo/                   logo de Ruta (SVG y PNG); los íconos de la app están en assets/
 ```
 
 Expo Go no admite librerías nativas de mapas 3D (Mapbox o MapLibre nativo requieren una *development build*),
@@ -82,3 +85,10 @@ por eso el mapa es MapLibre GL JS dentro de `react-native-webview`, que sí vien
 
 Las capturas de `docs/capturas` se tomaron en un entorno sin acceso al mapa base, por eso el fondo es liso;
 en el teléfono se ven las calles, el agua, los parques y los edificios en 3D de OpenStreetMap.
+
+## Logo
+
+El símbolo es una «R» trazada como una calle con su línea discontinua: empieza en el punto de partida (azul)
+y termina en el destino (rosa cochinilla, el color de la grana de Ayacucho), sobre el azul tinta del sistema
+de diseño. El nombre usa Atkinson Hyperlegible Bold, la misma tipografía de la app. Fuente editable:
+`docs/logo/ruta_logo.svg`.
