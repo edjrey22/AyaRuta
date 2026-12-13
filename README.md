@@ -15,7 +15,7 @@ mediante mapas de calor e IA semántica en el Área Metropolitana de Ayacucho, 2
 | 4 | Desarrollo basado en SDD | `specs/`, `docs/04_desarrollo_sdd/` |
 | 5 | Pruebas unitarias e integración | `backend/tests/unit`, `backend/tests/integration`, `mobile/__tests__`, `docs/05_…` |
 | 6 | Pruebas End to End | `backend/tests/e2e`, `mobile/e2e/maestro`, `docs/06_pruebas_e2e/` |
-| 7 | Interfaz y experiencia de usuario | `mobile/src`, `docs/07_ui_ux/mockups/` |
+| 7 | Interfaz y experiencia de usuario | `mobile/src`, `prototipo_expo_go/` (prototipo 3D en Expo Go), `docs/07_ui_ux/mockups/` |
 | 8 | Escalabilidad del frontend y backend | `infra/k8s`, `infra/nginx`, `docs/08_…` |
 | 9 | Escalabilidad de base de datos | `database/`, `infra/k8s/base/postgres-cluster.yaml`, `docs/09_…` |
 | 10 | Dominio / subdominio DNS y CDN | `infra/terraform/cloudflare/`, `docs/10_dns_cdn/` |
@@ -30,6 +30,7 @@ mediante mapas de calor e IA semántica en el Área Metropolitana de Ayacucho, 2
 ```
 backend/     API FastAPI (Python 3.12): ruteo, mapas de calor, IA semántica, pronóstico, caché
 mobile/      App React Native + Expo 58 (TypeScript)
+prototipo_expo_go/  Prototipo 3D ejecutable en Expo Go con datos abiertos de OSM y Open-Meteo
 database/    Migraciones PostgreSQL versionadas, semillas y scripts
 infra/       Docker Compose, NGINX, Kubernetes (HPA, CloudNativePG), Terraform Cloudflare, monitoreo
 specs/       Especificaciones SDD y contrato OpenAPI

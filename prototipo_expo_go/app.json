@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "AyaRuta 3D",
+    "slug": "ayaruta-prototipo-3d",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "AyaRuta usa tu ubicación como punto de partida de la ruta."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FBEFF3",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "backgroundColor": "#F2F1EE",
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AyaRuta usa tu ubicación como punto de partida de la ruta."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
