@@ -1,0 +1,27 @@
+@startuml secuencia_auth
+!include _estilo.iuml
+title Secuencia · CU-01/CU-02 Registro e inicio de sesión
+autonumber
+actor Conductor
+participant "App móvil" as App
+participant "SecureStore\n(Keychain/Keystore)" as SS
+participant "API /auth" as API
+database "PostgreSQL" as DB
+Conductor -> App : nombre, correo, contraseña
+App -> App : validación local
+App -> API : POST /auth/register
+API -> DB : ¿correo existe?
+alt existe
+  API --> App : 409 "Ese correo ya tiene una cuenta"
+else nuevo
+  API -> API : bcrypt(contraseña, 10 rondas)
+  API -> DB : INSERT users
+  API --> App : 201
+  App -> API : POST /auth/login
+  API -> DB : SELECT usuario
+  API -> API : verificar hash · firmar JWT HS256 (24 h)
+  API --> App : {access_token}
+  App -> SS : guardar token cifrado
+  App -> Conductor : pantalla de mapa
+end
+@enduml

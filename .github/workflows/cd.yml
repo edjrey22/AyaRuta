@@ -1,0 +1,71 @@
+# Entrega continua: main -> staging automático -> producción con aprobación manual
+name: CD
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read, packages: write, id-token: write}
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/ayaruta-api
+
+jobs:
+  publicar-imagen:
+    runs-on: ubuntu-latest
+    outputs: {tag: "${{ steps.meta.outputs.tag }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: "${{ env.IMAGE }}:${{ steps.meta.outputs.tag }},${{ env.IMAGE }}:latest"
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  staging:
+    needs: publicar-imagen
+    runs-on: ubuntu-latest
+    environment: {name: staging, url: "https://staging-api.ayaruta.pe/docs"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - run: echo "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > $HOME/kubeconfig
+      - name: Desplegar
+        env: {KUBECONFIG: /home/runner/kubeconfig}
+        run: |
+          cd infra/k8s/overlays/staging
+          kustomize edit set image ghcr.io/edjrey22/ayaruta-api=${IMAGE}:${{ needs.publicar-imagen.outputs.tag }}
+          kubectl apply -k .
+          kubectl -n ayaruta-staging rollout status deploy/ayaruta-api --timeout=180s
+      - uses: grafana/setup-k6-action@v1
+      - name: Prueba de humo post-despliegue
+        run: k6 run tests/load/k6/smoke.js
+        env: {BASE_URL: "https://staging-api.ayaruta.pe"}
+
+  produccion:
+    needs: [publicar-imagen, staging]
+    runs-on: ubuntu-latest
+    environment: {name: production, url: "https://api.ayaruta.pe/docs"}   # requiere aprobación
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - run: echo "${{ secrets.KUBECONFIG_PROD }}" | base64 -d > $HOME/kubeconfig
+      - name: Despliegue progresivo (rolling update sin caída)
+        env: {KUBECONFIG: /home/runner/kubeconfig}
+        run: |
+          cd infra/k8s/overlays/production
+          sed -i "s/IMAGE_TAG/${{ needs.publicar-imagen.outputs.tag }}/" kustomization.yaml
+          kubectl apply -k .
+          if ! kubectl -n ayaruta rollout status deploy/ayaruta-api --timeout=300s; then
+            kubectl -n ayaruta rollout undo deploy/ayaruta-api   # reversión automática
+            exit 1
+          fi
+      - name: Purgar caché del CDN para el mapa de calor
+        run: |
+          curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CF_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CF_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"prefixes":["api.ayaruta.pe/api/v1/heatmap","api.ayaruta.pe/api/v1/hotspots"]}'

@@ -1,0 +1,42 @@
+@startuml despliegue
+!include _estilo.iuml
+title Diagrama de despliegue · Producción
+node "Teléfono del conductor\n(Android / iOS)" as phone {
+  artifact "AyaRuta.apk / .ipa" as app
+}
+cloud "Cloudflare" as cf {
+  node "DNS ayaruta.pe" as dns
+  node "CDN + WAF\n(caché de borde, HTTP/3)" as cdn
+}
+cloud "Clúster Kubernetes" as k8s {
+  node "Ingress NGINX\n+ cert-manager" as ing
+  node "Deployment ayaruta-api\n3–20 pods (HPA)" as api
+  node "Redis 7\n(LRU 512 MB)" as redis
+  node "CloudNativePG" as pg {
+    database "primaria (rw)" as p1
+    database "réplica 1 (ro)" as p2
+    database "réplica 2 (ro)" as p3
+  }
+  node "PgBouncer (Pooler)" as bouncer
+  node "CronJobs\n(vistas, particiones)" as cron
+}
+cloud "Almacenamiento de objetos" as s3 {
+  storage "Respaldos WAL/base" as bk
+  storage "Activos estáticos (cdn.)" as assets
+}
+node "Expo EAS\n(builds + OTA)" as eas
+app --> dns : resolución
+app --> cdn : HTTPS
+cdn --> ing : TLS Full (strict)
+ing --> api
+api --> redis
+api --> bouncer
+bouncer --> p1
+api --> p2 : lecturas
+p1 --> p2 : streaming
+p1 --> p3 : streaming
+p1 --> bk : barman
+cdn --> assets
+cron --> p1
+eas --> app : actualizaciones OTA
+@enduml

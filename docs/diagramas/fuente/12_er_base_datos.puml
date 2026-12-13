@@ -1,0 +1,77 @@
+@startuml er
+!include _estilo.iuml
+title Modelo entidad-relación · PostgreSQL
+hide circle
+skinparam linetype ortho
+entity users {
+  * id : bigserial <<PK>>
+  --
+  * email : varchar(160) <<UQ>>
+  * full_name : varchar(120)
+  * password_hash : varchar(100)
+  * role : varchar(20)
+  * is_active : boolean
+  * created_at : timestamptz
+}
+entity road_nodes {
+  * id : bigint <<PK>>
+  --
+  osm_id : bigint
+  * lat, lon : double
+  * has_signal : boolean
+  signal_cycle_s, signal_green_s : double
+}
+entity road_edges {
+  * id : bigint <<PK>>
+  --
+  * source_id : bigint <<FK>>
+  * target_id : bigint <<FK>>
+  * name : varchar(120)
+  * length_m, free_speed_kmh, capacity_vph : double
+  * h3_cell : varchar(16)
+}
+entity traffic_observations <<particionada por mes>> {
+  * id : bigserial
+  * observed_at : timestamptz
+  <<PK (id, observed_at)>>
+  --
+  * edge_id : bigint <<FK>>
+  * volume_vph : double
+  speed_kmh : double
+  * source : varchar(20)
+}
+entity alerts {
+  * id : bigserial <<PK>>
+  --
+  * raw_text : text
+  * category, status : varchar
+  * severity, confidence : double
+  edge_id : bigint <<FK>>
+  * starts_at : timestamptz
+  ends_at : timestamptz
+  created_by : bigint <<FK>>
+}
+entity favorites {
+  * id : bigserial <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  * label : varchar(60)
+  * lat, lon : double
+}
+entity trip_logs {
+  * id : bigserial <<PK>>
+  --
+  user_id : bigint <<FK>>
+  * mode : varchar(10)
+  * distance_m, eta_s, free_flow_s : double
+  * saturated_pct, compute_ms : double
+  * created_at : timestamptz
+}
+road_nodes ||--o{ road_edges : source
+road_nodes ||--o{ road_edges : target
+road_edges ||--o{ traffic_observations
+road_edges |o--o{ alerts
+users ||--o{ favorites
+users |o--o{ alerts
+users |o--o{ trip_logs
+@enduml

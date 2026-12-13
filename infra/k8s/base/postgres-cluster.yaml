@@ -1,0 +1,47 @@
+# PostgreSQL 16 en alta disponibilidad con CloudNativePG:
+# 1 primaria + 2 réplicas en streaming; servicios -rw (escritura) y -ro (lectura balanceada).
+# PgBouncer administrado (Pooler) en modo transacción delante de la primaria.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: {name: ayaruta-pg, namespace: ayaruta}
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16
+  primaryUpdateStrategy: unsupervised
+  storage: {size: 50Gi, storageClass: standard}
+  postgresql:
+    parameters:
+      shared_buffers: 1GB
+      effective_cache_size: 3GB
+      max_connections: "200"
+      work_mem: 16MB
+      random_page_cost: "1.1"
+      shared_preload_libraries: ""
+  bootstrap:
+    initdb: {database: ayaruta, owner: ayaruta_app}
+  backup:
+    retentionPolicy: 30d
+    barmanObjectStore:
+      destinationPath: s3://ayaruta-backups/pg
+      s3Credentials:
+        accessKeyId: {name: backup-creds, key: ACCESS_KEY_ID}
+        secretAccessKey: {name: backup-creds, key: SECRET_ACCESS_KEY}
+  monitoring: {enablePodMonitor: true}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata: {name: ayaruta-pg-diario, namespace: ayaruta}
+spec:
+  schedule: "0 0 3 * * *"
+  cluster: {name: ayaruta-pg}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata: {name: ayaruta-pg-pooler-rw, namespace: ayaruta}
+spec:
+  cluster: {name: ayaruta-pg}
+  instances: 2
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters: {max_client_conn: "2000", default_pool_size: "50"}

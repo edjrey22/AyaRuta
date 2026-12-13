@@ -1,0 +1,16 @@
+# E2E (Maestro): reportar un pasacalle en texto libre; la IA semántica lo clasifica y georreferencia
+appId: pe.ayaruta.app
+---
+- runFlow: 01_registro_login.yaml
+- tapOn: { id: "tab-alerts" }
+- tapOn: { id: "quick-evento" }
+- tapOn: { id: "alert-text" }
+- eraseText
+- inputText: "Pasacalle por el Jr. 28 de Julio desde las 4 pm hasta las 7 pm"
+- hideKeyboard
+- tapOn: { id: "alert-submit" }
+- extendedWaitUntil:
+    visible: { id: "alert-feedback" }
+    timeout: 10000
+- assertVisible: "Jr. 28 de Julio"
+- takeScreenshot: aviso_publicado

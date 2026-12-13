@@ -1,0 +1,20 @@
+@startuml c4_contexto
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title C4 · Nivel 1 · Diagrama de contexto del sistema AyaRuta
+Person(conductor, "Conductor", "Se desplaza por el Área Metropolitana de Ayacucho y quiere evitar la congestión")
+Person(operador, "Operador del centro de control", "Valida avisos y supervisa los puntos críticos")
+System(ayaruta, "AyaRuta", "Estima el tráfico, identifica puntos de saturación con mapas de calor, interpreta avisos con IA semántica y recomienda rutas que evitan la congestión")
+System_Ext(vision, "Módulo de visión", "YOLO11 + ByteTrack sobre video: conteo vehicular incluido mototaxi")
+System_Ext(sumo, "SUMO", "Simulación microscópica para evaluar el ruteo")
+System_Ext(osm, "OpenStreetMap", "Red vial del Área Metropolitana")
+System_Ext(llm, "LLM local (Ollama)", "Llama / Qwen de pesos abiertos")
+System_Ext(maps, "Proveedor de mapas base", "Teselas del mapa en el teléfono")
+Rel(conductor, ayaruta, "Calcula rutas, ve el mapa de calor y reporta avisos", "App móvil / HTTPS")
+Rel(operador, ayaruta, "Valida avisos, carga conteos", "HTTPS")
+Rel(vision, ayaruta, "Envía conteos por arista", "REST por lotes")
+Rel(sumo, ayaruta, "Envía estados simulados", "REST por lotes")
+Rel(ayaruta, osm, "Importa la red vial", "OSMnx")
+Rel(ayaruta, llm, "Interpreta avisos", "HTTP JSON")
+Rel(conductor, maps, "Descarga teselas", "HTTPS")
+@enduml

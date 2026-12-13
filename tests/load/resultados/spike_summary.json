@@ -1,0 +1,151 @@
+{
+    "metrics": {
+        "http_req_blocked": {
+            "p(95)": 0.009526249999999993,
+            "avg": 0.012135689487365629,
+            "min": 0.000497,
+            "med": 0.0037635,
+            "max": 13.328752,
+            "p(90)": 0.006602
+        },
+        "http_req_receiving": {
+            "med": 14.3764425,
+            "max": 656.568853,
+            "p(90)": 38.110105600000004,
+            "p(95)": 47.5945761,
+            "avg": 18.257768529802874,
+            "min": 0.011692
+        },
+        "iterations": {
+            "count": 11028,
+            "rate": 78.34950443095984
+        },
+        "data_received": {
+            "count": 156523576,
+            "rate": 1112037.0521728038
+        },
+        "vus_max": {
+            "max": 500,
+            "value": 500,
+            "min": 500
+        },
+        "http_req_sending": {
+            "med": 0.011792,
+            "max": 98.779172,
+            "p(90)": 0.032379200000000004,
+            "p(95)": 0.051840549999999964,
+            "avg": 0.036228615947285804,
+            "min": 0.002181
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 500
+        },
+        "iteration_duration": {
+            "avg": 3291.043720481681,
+            "min": 1011.52274,
+            "med": 3603.8158175,
+            "max": 6451.212237,
+            "p(90)": 4387.9212265,
+            "p(95)": 4626.2125587
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "http_req_failed": {
+            "passes": 47,
+            "fails": 33037,
+            "thresholds": {
+                "rate<0.05": false
+            },
+            "value": 0.0014206262846088744
+        },
+        "http_reqs": {
+            "count": 33084,
+            "rate": 235.04851329287953
+        },
+        "http_req_waiting": {
+            "min": 2.283741,
+            "med": 757.656716,
+            "max": 3407.476966,
+            "p(90)": 1286.5182332,
+            "p(95)": 1441.12113635,
+            "avg": 744.9756014605855
+        },
+        "data_sent": {
+            "count": 4028564,
+            "rate": 28621.326892310964
+        },
+        "http_req_connecting": {
+            "avg": 0.004837279198404063,
+            "min": 0,
+            "med": 0,
+            "max": 13.275016,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "checks": {
+            "passes": 44065,
+            "fails": 47,
+            "value": 0.9989345302865433
+        },
+        "http_req_duration": {
+            "p(90)": 1312.6150374000001,
+            "p(95)": 1467.45071165,
+            "avg": 763.269598606338,
+            "min": 2.487534,
+            "med": 777.9820695,
+            "max": 3431.944767
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 1467.4971487999999,
+            "avg": 763.3713341573415,
+            "min": 2.487534,
+            "med": 778.457752,
+            "max": 3431.944767,
+            "p(90)": 1312.6671218
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "heatmap 200": {
+                    "fails": 0,
+                    "name": "heatmap 200",
+                    "path": "::heatmap 200",
+                    "id": "b9d2534635098e1e3a624c1e78cc4407",
+                    "passes": 11028
+                },
+                "ruta 200": {
+                    "fails": 10,
+                    "name": "ruta 200",
+                    "path": "::ruta 200",
+                    "id": "4a7238152403ab8cfef6dc056d31bce9",
+                    "passes": 11018
+                },
+                "ruta dinámica <= estática": {
+                    "name": "ruta dinámica <= estática",
+                    "path": "::ruta dinámica <= estática",
+                    "id": "f5923d78232fed2f0dd25b782a189302",
+                    "passes": 11028,
+                    "fails": 0
+                },
+                "alertas 200": {
+                    "name": "alertas 200",
+                    "path": "::alertas 200",
+                    "id": "13eef1ced73a6083dd267044a9d6a9c0",
+                    "passes": 10991,
+                    "fails": 37
+                }
+            }
+    }
+}

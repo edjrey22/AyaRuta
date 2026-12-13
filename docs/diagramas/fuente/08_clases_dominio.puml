@@ -1,0 +1,112 @@
+@startuml clases
+!include _estilo.iuml
+title Diagrama de clases · Dominio y servicios
+hide empty members
+package "Modelo persistente" {
+  class User {
+    id
+    email
+    full_name
+    password_hash
+    role
+    is_active
+  }
+  class Node {
+    id
+    osm_id
+    lat
+    lon
+    has_signal
+    signal_cycle_s
+    signal_green_s
+  }
+  class Edge {
+    id
+    name
+    length_m
+    free_speed_kmh
+    capacity_vph
+    lanes
+    h3_cell
+  }
+  class TrafficObservation {
+    id
+    observed_at
+    volume_vph
+    speed_kmh
+    source
+  }
+  class Alert {
+    id
+    raw_text
+    category
+    severity
+    status
+    starts_at
+    ends_at
+    confidence
+  }
+  class Favorite {
+    id
+    label
+    lat
+    lon
+  }
+  class TripLog {
+    mode
+    distance_m
+    eta_s
+    free_flow_s
+    saturated_pct
+    compute_ms
+  }
+}
+Node "1" -- "*" Edge : origen/destino
+Edge "1" -- "*" TrafficObservation
+Edge "0..1" -- "*" Alert
+User "1" -- "*" Favorite
+User "1" -- "*" Alert : reporta
+User "0..1" -- "*" TripLog
+
+package "Servicios de aplicación" {
+  class TrafficService {
+    +edge_states(h): dict
+    +route(o, d, mode): dict
+    +heatmap(res): dict
+    +hotspots(eps, min): dict
+    +forecast_for_edge(id): dict
+  }
+  class RoadGraph {
+    nodes
+    edges
+    adj
+    +nearest_node()
+    +max_speed_ms
+  }
+  class Cache {
+    +get_or_set()
+    +invalidate(ns)
+    +stats()
+  }
+  interface AlertExtractor {
+    +extract(text, now): ParsedAlert
+  }
+  class RuleBasedExtractor
+  class OllamaExtractor
+  interface VolumeModel {
+    +predict(history, at): float
+  }
+  class SeasonalBlendModel
+}
+AlertExtractor <|.. RuleBasedExtractor
+AlertExtractor <|.. OllamaExtractor
+OllamaExtractor o-- RuleBasedExtractor : fallback
+VolumeModel <|.. SeasonalBlendModel
+TrafficService --> RoadGraph
+TrafficService --> Cache
+TrafficService ..> VolumeModel
+note bottom of TrafficService
+  usa funciones puras: bpr_time_s, hcm_uniform_delay_s,
+  shortest_path (A*/Dijkstra), getis_ord_gi_star, dbscan
+end note
+@enduml

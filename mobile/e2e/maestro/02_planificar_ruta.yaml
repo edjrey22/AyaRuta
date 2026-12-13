@@ -1,0 +1,14 @@
+# E2E (Maestro): planificar una ruta que evita el centro congestionado y compararla con la habitual
+appId: pe.ayaruta.app
+---
+- runFlow: 01_registro_login.yaml
+- tapOn: { id: "origin-caceres" }
+- assertVisible: "¿A dónde vas?"
+- tapOn: { id: "dest-castilla" }
+- extendedWaitUntil:
+    visible: { id: "route-summary" }
+    timeout: 10000
+- assertVisible: { id: "route-saving" }
+- tapOn: { id: "toggle-usual" }
+- assertVisible: "Ocultar ruta habitual"
+- takeScreenshot: ruta_dinamica_vs_habitual

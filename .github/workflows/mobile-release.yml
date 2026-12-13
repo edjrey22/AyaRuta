@@ -1,0 +1,24 @@
+# Publicación de la app móvil con EAS: build nativo en etiquetas v*, actualización OTA en main
+name: Mobile release
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: ["mobile/**"]
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: mobile}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json}
+      - uses: expo/expo-github-action@v8
+        with: {eas-version: latest, token: "${{ secrets.EXPO_TOKEN }}"}
+      - run: npm ci
+      - name: Build nativo (Android AAB + iOS IPA) y envío a tiendas
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: eas build --platform all --profile production --non-interactive --auto-submit
+      - name: Actualización OTA (solo cambios JS) en el canal production
+        if: github.ref == 'refs/heads/main'
+        run: eas update --channel production --message "${{ github.event.head_commit.message }}" --non-interactive

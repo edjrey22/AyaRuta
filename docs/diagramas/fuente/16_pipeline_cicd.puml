@@ -1,0 +1,32 @@
+@startuml pipeline
+!include _estilo.iuml
+title Pipeline CI/CD · GitHub Actions
+start
+:push / pull request;
+fork
+  :Backend: ruff + pytest\n(unit + integración, cobertura ≥ 85 %);
+fork again
+  :SDD: lint de specs/openapi.yaml;
+fork again
+  :Móvil: tsc + jest (cobertura ≥ 70 %);
+end fork
+:E2E API con PostgreSQL + Redis reales;
+:k6 humo;
+:Build Docker + escaneo Trivy;
+if (¿rama main?) then (sí)
+  :Publicar imagen en GHCR (tag = SHA);
+  :Desplegar en staging (kustomize);
+  :k6 humo contra staging;
+  :Aprobación manual (environment production);
+  :Rolling update en producción;
+  if (¿rollout OK?) then (sí)
+    :Purgar caché CDN del mapa de calor;
+  else (no)
+    :kubectl rollout undo;
+  endif
+  :EAS update OTA de la app;
+else (no)
+  :Reportar estado en el PR;
+endif
+stop
+@enduml

@@ -1,0 +1,86 @@
+# Entorno completo local / staging de un solo host:
+#   docker compose -f infra/docker/docker-compose.yml up --build --scale api=3
+# Topología: nginx (balanceador + micro-caché) -> N réplicas de la API -> PgBouncer -> PostgreSQL
+#            primaria (+ réplica de lectura en streaming) ; Redis como caché compartida.
+name: ayaruta
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes: ["../nginx/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [api]
+
+  api:
+    build: ../../backend
+    environment:
+      AYARUTA_ENVIRONMENT: staging
+      AYARUTA_DATABASE_URL: postgresql+psycopg://ayaruta:ayaruta@pgbouncer:6432/ayaruta
+      AYARUTA_DATABASE_READ_URL: postgresql+psycopg://ayaruta:ayaruta@postgres-replica:5432/ayaruta
+      AYARUTA_REDIS_URL: redis://redis:6379/0
+      AYARUTA_JWT_SECRET: ${JWT_SECRET:-dev-secret-cambiar}
+      AYARUTA_SEED_ON_STARTUP: "true"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    deploy:
+      replicas: 3
+      resources: {limits: {cpus: "1.0", memory: 512M}}
+
+  postgres:
+    image: bitnami/postgresql:16
+    environment:
+      POSTGRESQL_USERNAME: ayaruta
+      POSTGRESQL_PASSWORD: ayaruta
+      POSTGRESQL_DATABASE: ayaruta
+      POSTGRESQL_REPLICATION_MODE: master
+      POSTGRESQL_REPLICATION_USER: replicator
+      POSTGRESQL_REPLICATION_PASSWORD: replicator
+      POSTGRESQL_SHARED_PRELOAD_LIBRARIES: pg_stat_statements
+    volumes:
+      - pgdata:/bitnami/postgresql
+      - ../../database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ayaruta"]
+      interval: 5s
+      retries: 10
+
+  postgres-replica:
+    image: bitnami/postgresql:16
+    environment:
+      POSTGRESQL_USERNAME: ayaruta
+      POSTGRESQL_PASSWORD: ayaruta
+      POSTGRESQL_REPLICATION_MODE: slave
+      POSTGRESQL_MASTER_HOST: postgres
+      POSTGRESQL_MASTER_PORT_NUMBER: 5432
+      POSTGRESQL_REPLICATION_USER: replicator
+      POSTGRESQL_REPLICATION_PASSWORD: replicator
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  pgbouncer:
+    image: bitnami/pgbouncer:1
+    environment:
+      POSTGRESQL_HOST: postgres
+      POSTGRESQL_USERNAME: ayaruta
+      POSTGRESQL_PASSWORD: ayaruta
+      POSTGRESQL_DATABASE: ayaruta
+      PGBOUNCER_POOL_MODE: transaction
+      PGBOUNCER_MAX_CLIENT_CONN: "1000"
+      PGBOUNCER_DEFAULT_POOL_SIZE: "40"
+    depends_on: [postgres]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    volumes: ["../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    profiles: ["monitoring"]
+
+volumes:
+  pgdata:

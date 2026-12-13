@@ -1,0 +1,23 @@
+# Entrada HTTPS con certificado automático (cert-manager + Let's Encrypt).
+# Cloudflare (proxy naranja) queda delante como CDN/WAF con SSL "Full (strict)".
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ayaruta
+  namespace: ayaruta
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: 2m
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.ayaruta.pe]
+      secretName: ayaruta-api-tls
+  rules:
+    - host: api.ayaruta.pe
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: ayaruta-api, port: {number: 80}}}

@@ -1,0 +1,13 @@
+groups:
+  - name: ayaruta-slo
+    rules:
+      - alert: LatenciaRutaAlta
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{path="/api/v1/routes"}[5m])) by (le)) > 0.8
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "p95 de /routes supera 800 ms (RNF-01)"}
+      - alert: TasaErrores
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.01
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "Más de 1 % de respuestas 5xx (RNF-03)"}

@@ -1,0 +1,31 @@
+@startuml secuencia_aviso
+!include _estilo.iuml
+title Secuencia · CU-07/CU-08 Reportar e interpretar un aviso
+autonumber
+actor Conductor
+participant "App móvil" as App
+participant "API /alerts" as API
+participant "Extractor\n(Strategy)" as EX
+participant "LLM Ollama" as LLM
+database "PostgreSQL" as DB
+database "Redis" as R
+Conductor -> App : "Pasacalle por el Jr. 28 de Julio\ndesde las 4 pm hasta las 7 pm"
+App -> API : POST /api/v1/alerts {text}
+API -> EX : extract(text, now)
+EX -> EX : reglas léxicas + gazetteer\n(categoría, vía, horario)
+opt LLM configurado
+  EX -> LLM : prompt JSON (timeout 8 s)
+  alt responde
+    LLM --> EX : {category, severity, location}
+  else error / tiempo agotado
+    EX -> EX : degradar a reglas
+  end
+end
+EX --> API : ParsedAlert(evento, 0.7, "Jr. 28 de Julio", 16:00–19:00, conf 0.9)
+API -> DB : buscar arista por nombre de vía / coordenadas
+API -> DB : INSERT alerts (status = activa | pendiente)
+API -> R : INCR versión "edgestate" y "heatmap"\n(invalidación O(1))
+API --> App : 201 aviso
+App -> App : invalidar consultas react-query\n(alertas, mapa, ruta)
+App -> Conductor : "Aviso publicado: las rutas ya lo consideran"
+@enduml

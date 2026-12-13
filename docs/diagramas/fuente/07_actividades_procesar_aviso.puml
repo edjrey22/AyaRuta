@@ -1,0 +1,28 @@
+@startuml actividades_aviso
+!include _estilo.iuml
+title Diagrama de actividades · Procesar aviso con IA semántica
+start
+:Recibir texto del aviso;
+:Normalizar (minúsculas, sin tildes);
+:Puntuar categorías por palabras clave;
+:Buscar vía en el gazetteer de Ayacucho;
+:Extraer ventana horaria (hora local);
+if (¿LLM local disponible?) then (sí)
+  :Consultar LLM con salida JSON;
+  if (¿Respuesta válida?) then (sí)
+    :Fusionar con resultado por reglas;
+  else (no)
+    :Mantener resultado por reglas;
+  endif
+endif
+:Ajustar severidad (parcial = 0,5; total = 1,0);
+:Georreferenciar a una arista;
+if (confianza ≥ 0,5 y arista encontrada) then (sí)
+  :Estado = activa;
+  :Invalidar caché de estados y mapa de calor;
+else (no)
+  :Estado = pendiente;
+  :Notificar al operador para validar;
+endif
+stop
+@enduml

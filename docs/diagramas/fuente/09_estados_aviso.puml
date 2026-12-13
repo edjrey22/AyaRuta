@@ -1,0 +1,15 @@
+@startuml estados
+!include _estilo.iuml
+title Diagrama de estados · Ciclo de vida de un aviso
+[*] --> Interpretado : texto recibido
+Interpretado --> Pendiente : confianza < 0,5\no sin arista
+Interpretado --> Activa : confianza ≥ 0,5\ny arista ubicada
+Pendiente --> Activa : operador valida
+Pendiente --> Descartada : operador descarta
+Activa --> Expirada : ends_at < ahora\no cierre manual
+Activa --> Descartada : falso positivo
+Expirada --> [*]
+Descartada --> [*]
+Activa : penaliza la arista en el ruteo (λ·s)
+Activa : reduce capacidad efectiva
+@enduml

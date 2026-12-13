@@ -1,0 +1,17 @@
+# E2E (Maestro): registro de un conductor nuevo e inicio de sesión
+appId: pe.ayaruta.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "AyaRuta"
+- tapOn:
+    id: "go-register"
+- tapOn: { id: "reg-name" }
+- inputText: "Conductor E2E"
+- tapOn: { id: "reg-email" }
+- inputRandomEmail
+- tapOn: { id: "reg-password" }
+- inputText: "E2e#Ayacucho1"
+- hideKeyboard
+- tapOn: { id: "reg-submit" }
+- assertVisible: "¿Desde dónde sales?"

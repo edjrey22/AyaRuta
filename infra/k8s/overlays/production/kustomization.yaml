@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ayaruta
+resources: [../../base]
+images:
+  - name: ghcr.io/edjrey22/ayaruta-api
+    newTag: IMAGE_TAG   # lo reemplaza el pipeline de CD con el SHA del commit

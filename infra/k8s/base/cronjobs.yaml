@@ -1,0 +1,33 @@
+# Mantenimiento de BD: refresco de vistas materializadas y particiones
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: refrescar-vistas, namespace: ayaruta}
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: psql
+              image: postgres:16-alpine
+              envFrom: [{secretRef: {name: ayaruta-pg-app}}]
+              command: ["sh", "-c", "psql \"$uri\" -c 'SELECT refresh_traffic_views()'"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: particiones, namespace: ayaruta}
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: psql
+              image: postgres:16-alpine
+              envFrom: [{secretRef: {name: ayaruta-pg-app}}]
+              command: ["sh", "-c", "psql \"$uri\" -c 'SELECT ensure_observation_partitions(3); SELECT detach_old_observation_partitions(13);'"]

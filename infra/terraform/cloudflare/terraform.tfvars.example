@@ -1,0 +1,4 @@
+zone_id            = "REEMPLAZAR"
+ingress_ip         = "203.0.113.10"   # IP de documentación (RFC 5737): usar la del balanceador real
+staging_ingress_ip = "203.0.113.20"
+# cloudflare_api_token se pasa por variable de entorno TF_VAR_cloudflare_api_token

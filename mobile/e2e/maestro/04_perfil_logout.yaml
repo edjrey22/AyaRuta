@@ -1,0 +1,8 @@
+# E2E (Maestro): indicadores personales y cierre de sesión
+appId: pe.ayaruta.app
+---
+- runFlow: 02_planificar_ruta.yaml
+- tapOn: { id: "tab-profile" }
+- assertVisible: "rutas calculadas"
+- tapOn: { id: "logout" }
+- assertVisible: "Iniciar sesión"

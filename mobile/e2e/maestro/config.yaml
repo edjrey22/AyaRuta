@@ -1,0 +1,6 @@
+# Orden de ejecución de la suite E2E móvil
+flows:
+  - 01_registro_login.yaml
+  - 02_planificar_ruta.yaml
+  - 03_reportar_aviso.yaml
+  - 04_perfil_logout.yaml

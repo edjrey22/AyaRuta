@@ -1,0 +1,21 @@
+@startuml cache
+!include _estilo.iuml
+title Estrategia de caché en cuatro niveles
+participant "App\n(react-query)" as A
+participant "CDN Cloudflare" as C
+participant "NGINX\nmicro-caché 1 s" as N
+participant "API" as P
+database "Redis" as R
+database "PostgreSQL" as D
+A -> A : N1: caché en memoria del teléfono\n(staleTime 30 s)
+A -> C : GET /heatmap
+C -> C : N2: borde (s-maxage 60 s, SWR 30 s)
+C -> N : fallo
+N -> N : N3: micro-caché + proxy_cache_lock
+N -> P : fallo
+P -> R : N4: cache-aside (TTL 60 s, clave versionada)
+R --> P : fallo
+P -> D : consulta
+P -> R : SET
+note over P,R : nuevo aviso u observación => INCR versión\n(invalida todas las claves del espacio)
+@enduml

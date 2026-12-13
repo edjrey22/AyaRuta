@@ -1,0 +1,42 @@
+@startuml actividades_ruta
+!include _estilo.iuml
+title Diagrama de actividades · Calcular ruta dinámica
+|Conductor|
+start
+:Abrir AyaRuta;
+if (¿Usar ubicación GPS?) then (sí)
+  :Conceder permiso de ubicación;
+else (no)
+  :Elegir lugar de origen;
+endif
+:Elegir destino;
+|Sistema|
+:Ubicar nodos más cercanos del grafo;
+:Elegir horizonte de pronóstico (15/30/60 min);
+if (¿Estados de aristas en caché?) then (sí)
+  :Leer de Redis;
+else (no)
+  :Leer observaciones y alertas;
+  :Pronosticar volumen por arista;
+  :Calcular t̂ con BPR y capacidad efectiva;
+  :Guardar en Redis (TTL);
+endif
+fork
+  :A* con pesos dinámicos\nw = t̂·(1+λs) + d₁;
+fork again
+  :A* con pesos estáticos (distancia);
+end fork
+if (¿Existe ruta transitable?) then (sí)
+  :Calcular ETA, TTI, demora y % saturado;
+  :Registrar viaje (trip_logs);
+  |Conductor|
+  :Ver ruta y ahorro frente a la habitual;
+  if (¿Comparar?) then (sí)
+    :Ver ruta habitual punteada;
+  endif
+else (no)
+  |Conductor|
+  :Ver mensaje "No existe ruta transitable";
+endif
+stop
+@enduml

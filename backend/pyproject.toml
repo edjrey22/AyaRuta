@@ -1,0 +1,26 @@
+[project]
+name = "ayaruta-api"
+version = "1.0.0"
+description = "API del sistema inteligente de rutas vehiculares AyaRuta (Ayacucho)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "unit: pruebas unitarias (sin E/S)",
+  "integration: pruebas de integración (API + BD + caché)",
+  "e2e: pruebas extremo a extremo contra un servidor en ejecución",
+]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/seed/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]

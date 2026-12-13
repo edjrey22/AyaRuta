@@ -1,0 +1,16 @@
+# Pruebas de carga nocturnas contra staging (no bloquean el desarrollo)
+name: k6 nightly
+on:
+  schedule: [{cron: "0 7 * * *"}]   # 02:00 en Ayacucho (UTC-5)
+  workflow_dispatch:
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run --summary-export=load.json tests/load/k6/load.js
+        env: {BASE_URL: "https://staging-api.ayaruta.pe", VUS: "100"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: k6-load, path: load.json}

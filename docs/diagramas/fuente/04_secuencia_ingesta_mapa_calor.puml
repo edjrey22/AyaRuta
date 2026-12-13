@@ -1,0 +1,30 @@
+@startuml secuencia_ingesta
+!include _estilo.iuml
+title Secuencia · CU-10 Ingesta de conteos y CU-05 mapa de calor
+autonumber
+participant "Módulo visión\nYOLO11 + ByteTrack" as V
+participant "API /observations" as API
+database "PostgreSQL\n(partición del mes)" as DB
+database "Redis" as R
+participant "App móvil" as App
+participant "CDN" as CDN
+V -> API : POST lote de conteos (≤ 5 000) · rol operador
+API -> DB : INSERT traffic_observations
+API -> R : invalidar "edgestate", "heatmap"
+API --> V : 202 Aceptado
+... cada 60 s ...
+App -> CDN : GET /api/v1/heatmap?res=10 (If-None-Match)
+alt copia vigente en el borde (s-maxage 60)
+  CDN --> App : 200 / 304 desde el borde
+else expirada
+  CDN -> API : GET /heatmap
+  API -> R : GET heatmap:v{n}:10
+  alt fallo
+    API -> API : agregar v/c por celda H3\nGetis-Ord Gi* (k = 1)\nclasificar z (90/95/99 %)
+    API -> R : SET (TTL 60 s)
+  end
+  API --> CDN : 200 + ETag + Cache-Control
+  CDN --> App : 200
+end
+App -> App : pintar hexágonos con rampa cochinilla
+@enduml

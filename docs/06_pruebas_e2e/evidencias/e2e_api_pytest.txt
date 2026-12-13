@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-7.1.0
+collected 1 item
+
+tests/e2e/test_journey_e2e.py .                                          [100%]
+
+============================== 1 passed in 0.35s ===============================

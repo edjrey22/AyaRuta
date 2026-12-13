@@ -1,0 +1,33 @@
+@startuml secuencia_ruta
+!include _estilo.iuml
+title Secuencia · CU-03 Calcular ruta dinámica
+autonumber
+actor Conductor
+participant "App móvil\n(React Native)" as App
+participant "CDN / WAF\nCloudflare" as CDN
+participant "API FastAPI\n(réplica k)" as API
+participant "TrafficService" as TS
+database "Redis" as R
+database "PostgreSQL\n(réplica lectura)" as DB
+Conductor -> App : elige origen y destino
+App -> CDN : GET /api/v1/routes?origin..&dest..&mode=dynamic\n(Bearer JWT)
+note right of CDN : regla: rutas nunca en caché\n(datos personalizados)
+CDN -> API : reenvía (TLS)
+API -> TS : route(o, d, dynamic)
+TS -> TS : grafo vial en memoria (caché L1)
+TS -> R : GET edgestate:v{n}:15
+alt acierto de caché
+  R --> TS : estados por arista (v/c, t̂, severidad)
+else fallo de caché
+  TS -> DB : observaciones últimos 7 días + alertas activas
+  DB --> TS : filas
+  TS -> TS : pronóstico 15 min + BPR + capacidad efectiva
+  TS -> R : SET edgestate (TTL 120 s)
+end
+TS -> TS : A* con w(e)=t̂·(1+λs)+d₁ semáforo
+TS -> TS : A* estático (distancia) para comparar
+TS -> DB : INSERT trip_logs (primaria)
+TS --> API : ruta + métricas (ETA, TTI, % saturado, ahorro)
+API --> App : 200 JSON
+App -> Conductor : polilínea azul + "12 min, 5 min menos"
+@enduml

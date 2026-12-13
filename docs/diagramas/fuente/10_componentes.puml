@@ -1,0 +1,28 @@
+@startuml componentes
+!include _estilo.iuml
+title Diagrama de componentes · Arquitectura de bajo nivel
+package "App móvil (Expo / React Native)" {
+  [Pantallas] --> [Hooks react-query]
+  [Hooks react-query] --> [ApiClient]
+  [AuthContext] --> [ApiClient]
+  [AuthContext] --> [SecureStore]
+}
+package "API (FastAPI)" {
+  [Routers v1] --> [Dependencias / JWT]
+  [Routers v1] --> [TrafficService]
+  [Routers v1] --> [Extractor semántico]
+  [TrafficService] --> [Ruteo A*]
+  [TrafficService] --> [BPR + HCM]
+  [TrafficService] --> [Pronóstico]
+  [TrafficService] --> [Espacial H3 / Gi* / DBSCAN]
+  [TrafficService] --> [Cache]
+  [Routers v1] --> [ORM SQLAlchemy]
+  [Middleware: límite de tasa, métricas, GZip] --> [Routers v1]
+}
+[ApiClient] --> [Middleware: límite de tasa, métricas, GZip] : HTTPS/JSON
+database "PostgreSQL" as PG
+database "Redis" as RD
+[ORM SQLAlchemy] --> PG
+[Cache] --> RD
+[Extractor semántico] ..> [Ollama] : HTTP opcional
+@enduml

@@ -1,0 +1,48 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{endpoint:heatmap}
+    ✓ 'p(95)<300' p(95)=11.18ms
+
+    http_req_duration{endpoint:route}
+    ✓ 'p(95)<800' p(95)=18.32ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 23992   158.655201/s
+    checks_succeeded...: 100.00% 23992 out of 23992
+    checks_failed......: 0.00%   0 out of 23992
+
+    ✓ heatmap 200
+    ✓ ruta 200
+    ✓ ruta dinámica <= estática
+    ✓ alertas 200
+
+    HTTP
+    http_req_duration..............: avg=6.86ms min=2.35ms med=5.82ms max=125.54ms p(90)=10.98ms p(95)=13.82ms
+      { endpoint:heatmap }.........: avg=6ms    min=2.47ms med=5.1ms  max=125.54ms p(90)=9.04ms  p(95)=11.18ms
+      { endpoint:route }...........: avg=9.32ms min=4.27ms med=7.77ms max=94.63ms  p(90)=14.29ms p(95)=18.32ms
+      { expected_response:true }...: avg=6.86ms min=2.35ms med=5.82ms max=125.54ms p(90)=10.98ms p(95)=13.82ms
+    http_req_failed................: 0.00%  0 out of 17994
+    http_reqs......................: 17994  118.991401/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.02s  min=1.01s  med=2.01s  max=3.05s    p(90)=2.81s   p(95)=2.91s  
+    iterations.....................: 5998   39.6638/s
+    vus............................: 2      min=2          max=100
+    vus_max........................: 100    min=100        max=100
+
+    NETWORK
+    data_received..................: 85 MB  563 kB/s
+    data_sent......................: 2.2 MB 15 kB/s
+
+
+

@@ -1,0 +1,42 @@
+@startuml casos_de_uso
+!include _estilo.iuml
+left to right direction
+title Diagrama de casos de uso · AyaRuta
+actor "Conductor" as C
+actor "Operador del\ncentro de control" as O
+actor "Módulo de visión\n(YOLO11 + ByteTrack)" as V <<sistema>>
+actor "Simulador SUMO" as S <<sistema>>
+actor "LLM local\n(Ollama)" as L <<sistema>>
+rectangle "Sistema AyaRuta" {
+  usecase "CU-01 Registrarse" as U1
+  usecase "CU-02 Iniciar sesión" as U2
+  usecase "CU-03 Calcular ruta dinámica" as U3
+  usecase "CU-04 Comparar con ruta habitual" as U4
+  usecase "CU-05 Ver mapa de calor" as U5
+  usecase "CU-06 Ver puntos de saturación crítica" as U6
+  usecase "CU-07 Reportar aviso en texto" as U7
+  usecase "CU-08 Interpretar aviso (IA semántica)" as U8
+  usecase "CU-09 Validar / descartar aviso" as U9
+  usecase "CU-10 Registrar conteos vehiculares" as U10
+  usecase "CU-11 Pronosticar tiempo por arista" as U11
+  usecase "CU-12 Gestionar favoritos" as U12
+  usecase "CU-13 Consultar indicadores de eficiencia" as U13
+}
+C --> U1
+C --> U2
+C --> U3
+C --> U5
+C --> U7
+C --> U12
+C --> U13
+U4 .> U3 : <<extend>>
+U6 .> U5 : <<extend>>
+U3 ..> U11 : <<include>>
+U7 ..> U8 : <<include>>
+U8 --> L
+O --> U9
+O --> U6
+O --> U10
+V --> U10
+S --> U10
+@enduml

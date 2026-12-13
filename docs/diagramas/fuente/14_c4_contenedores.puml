@@ -1,0 +1,26 @@
+@startuml c4_contenedores
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title C4 · Nivel 2 · Diagrama de contenedores
+Person(conductor, "Conductor")
+Person(operador, "Operador")
+System_Ext(vision, "Módulo de visión / SUMO")
+System_Ext(llm, "LLM local (Ollama)")
+System_Boundary(s, "AyaRuta") {
+  Container(app, "App móvil", "React Native, Expo 58, TypeScript", "Mapa de calor, planificación de rutas, avisos y perfil")
+  Container(cdn, "CDN / WAF", "Cloudflare", "DNS, TLS, caché de borde, limitación de tasa")
+  Container(api, "API REST", "Python 3.12, FastAPI, Uvicorn", "Ruteo A*/BPR, mapas de calor H3/Gi*, DBSCAN, IA semántica, pronóstico. Sin estado: escala horizontal")
+  ContainerDb(redis, "Caché", "Redis 7", "Estados de arista, mapa de calor, límites de tasa")
+  ContainerDb(pg, "Base de datos", "PostgreSQL 16 (primaria + 2 réplicas)", "Usuarios, grafo vial, observaciones particionadas, avisos, viajes")
+  Container(jobs, "Tareas programadas", "Kubernetes CronJob", "Refresco de vistas, particiones, respaldos")
+}
+Rel(conductor, app, "Usa")
+Rel(app, cdn, "JSON", "HTTPS / HTTP3")
+Rel(operador, cdn, "Valida avisos", "HTTPS")
+Rel(vision, cdn, "Conteos por lotes", "HTTPS")
+Rel(cdn, api, "Reenvía", "TLS")
+Rel(api, redis, "Lee/escribe", "RESP")
+Rel(api, pg, "SQL (escritura vía PgBouncer, lectura vía réplica)", "TCP 5432/6432")
+Rel(api, llm, "Prompt JSON", "HTTP")
+Rel(jobs, pg, "Mantenimiento", "SQL")
+@enduml

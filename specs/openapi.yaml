@@ -1,0 +1,323 @@
+openapi: 3.1.0
+info:
+  title: AyaRuta API
+  version: 1.0.0
+  description: |
+    Contrato de la API del sistema inteligente de rutas vehiculares (SDD: esta especificación
+    se escribe ANTES del código; las pruebas de contrato verifican que la implementación la cumpla).
+servers:
+  - url: https://api.ayaruta.pe/api/v1
+    description: Producción
+  - url: https://staging-api.ayaruta.pe/api/v1
+    description: Pre-producción
+  - url: http://localhost:8000/api/v1
+    description: Desarrollo local
+security:
+  - {}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Error:
+      type: object
+      required: [detail]
+      properties: {code: {type: string}, detail: {type: string}}
+    Register:
+      type: object
+      required: [email, full_name, password]
+      properties:
+        email: {type: string, format: email}
+        full_name: {type: string, minLength: 2, maxLength: 120}
+        password: {type: string, minLength: 8, maxLength: 72}
+    Login:
+      type: object
+      required: [email, password]
+      properties: {email: {type: string, format: email}, password: {type: string}}
+    Token:
+      type: object
+      properties: {access_token: {type: string}, token_type: {type: string, example: bearer}}
+    User:
+      type: object
+      properties:
+        id: {type: integer}
+        email: {type: string}
+        full_name: {type: string}
+        role: {type: string, enum: [conductor, operador, admin]}
+    LatLon:
+      type: object
+      properties: {lat: {type: number}, lon: {type: number}}
+    Route:
+      type: object
+      required: [mode, path, distance_m, eta_s, free_flow_s, tti, saturated_pct]
+      properties:
+        mode: {type: string, enum: [dynamic, static]}
+        horizon_min: {type: integer, enum: [15, 30, 60]}
+        origin_node: {type: integer}
+        destination_node: {type: integer}
+        path: {type: array, items: {$ref: '#/components/schemas/LatLon'}}
+        edges:
+          type: array
+          items: {type: object, properties: {id: {type: integer}, name: {type: string}, vc: {type: number}}}
+        distance_m: {type: number}
+        eta_s: {type: number, description: Tiempo de viaje esperado (TT)}
+        free_flow_s: {type: number, description: Tiempo a flujo libre (TT0)}
+        delay_s: {type: number, description: Demora = TT - TT0}
+        tti: {type: number, description: Índice de tiempo de viaje TT/TT0}
+        saturated_pct: {type: number, description: Porcentaje de la ruta con v/c >= 0.85}
+        alerts_avoided: {type: integer}
+        compute_ms: {type: number}
+        comparison:
+          type: [object, 'null']
+          properties:
+            static_eta_s: {type: number}
+            dynamic_eta_s: {type: number}
+            saving_pct: {type: number}
+            static_saturated_pct: {type: number}
+            dynamic_saturated_pct: {type: number}
+    HeatCell:
+      type: object
+      properties:
+        h3: {type: string}
+        congestion: {type: number, description: v/c medio de la celda}
+        z: {type: number, description: Puntuación z de Getis-Ord Gi*}
+        class: {type: string, enum: [caliente_99, caliente_95, caliente_90, neutral, frio_90, frio_95, frio_99]}
+        boundary: {type: array, items: {type: array, items: {type: number}}}
+    Heatmap:
+      type: object
+      properties:
+        resolution: {type: integer}
+        generated_at: {type: string, format: date-time}
+        cells: {type: array, items: {$ref: '#/components/schemas/HeatCell'}}
+    Hotspots:
+      type: object
+      properties:
+        eps_m: {type: number}
+        min_samples: {type: integer}
+        noise: {type: integer}
+        clusters:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              lat: {type: number}
+              lon: {type: number}
+              cells: {type: integer}
+              mean_z: {type: number}
+              h3: {type: array, items: {type: string}}
+    AlertIn:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 10, maxLength: 1000, example: "Cierre total del Jr. 28 de Julio desde las 3 pm hasta las 6 pm por pasacalle"}
+        lat: {type: number}
+        lon: {type: number}
+    Alert:
+      type: object
+      properties:
+        id: {type: integer}
+        raw_text: {type: string}
+        category: {type: string, enum: [cierre, marcha, obra, evento, accidente, otro]}
+        severity: {type: number, minimum: 0, maximum: 1}
+        status: {type: string, enum: [pendiente, activa, expirada, descartada]}
+        location_text: {type: string}
+        edge_id: {type: [integer, 'null']}
+        starts_at: {type: string, format: date-time}
+        ends_at: {type: [string, 'null'], format: date-time}
+        confidence: {type: number}
+        source: {type: string}
+    Observation:
+      type: object
+      required: [edge_id, volume_vph]
+      properties:
+        edge_id: {type: integer}
+        volume_vph: {type: number, minimum: 0, maximum: 10000}
+        speed_kmh: {type: number}
+        observed_at: {type: string, format: date-time}
+        source: {type: string, enum: [vision, sumo, manual]}
+    Forecast:
+      type: object
+      properties:
+        edge_id: {type: integer}
+        name: {type: string}
+        alert_severity: {type: number}
+        forecasts:
+          type: array
+          items:
+            type: object
+            properties:
+              horizon_min: {type: integer}
+              volume_vph: {type: number}
+              capacity_eff_vph: {type: number}
+              vc: {type: number}
+              travel_time_s: {type: number}
+              free_flow_s: {type: number}
+    Favorite:
+      type: object
+      required: [label, lat, lon]
+      properties: {id: {type: integer}, label: {type: string}, lat: {type: number}, lon: {type: number}}
+    Stats:
+      type: object
+      properties:
+        trips: {type: integer}
+        mean_eta_s: {type: number}
+        mean_tti: {type: number}
+        mean_saturated_pct: {type: number}
+        mean_compute_ms: {type: number}
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [autenticación]
+      summary: "RF-01: Registrar conductor"
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Register'}}}}
+      responses:
+        '201': {description: Creado, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '409': {description: Correo ya registrado}
+        '422': {description: Datos inválidos}
+  /api/v1/auth/login:
+    post:
+      tags: [autenticación]
+      summary: "RF-02: Iniciar sesión (JWT)"
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Login'}}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Token'}}}}
+        '401': {description: Credenciales incorrectas}
+  /api/v1/auth/me:
+    get:
+      tags: [autenticación]
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {description: No autenticado}
+  /api/v1/routes:
+    get:
+      tags: [tráfico]
+      summary: "RF-03/RF-04: Calcular ruta dinámica (evita congestión) o estática"
+      parameters:
+        - {name: origin_lat, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: origin_lon, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: dest_lat, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: dest_lon, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: mode, in: query, schema: {type: string, enum: [dynamic, static], default: dynamic}}
+        - {name: depart_in_min, in: query, schema: {type: integer, minimum: 0, maximum: 60, default: 0}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Route'}}}}
+        '422': {description: Parámetros inválidos o sin ruta transitable}
+  /api/v1/heatmap:
+    get:
+      tags: [tráfico]
+      summary: "RF-05: Mapa de calor H3 con Getis-Ord Gi* (cacheable en CDN)"
+      parameters:
+        - {name: res, in: query, schema: {type: integer, minimum: 7, maximum: 11, default: 10}}
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: {schema: {type: string}}
+            Cache-Control: {schema: {type: string, example: "public, max-age=15, s-maxage=60, stale-while-revalidate=30"}}
+            X-Cache: {schema: {type: string, enum: [HIT, MISS]}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Heatmap'}}}
+        '304': {description: No modificado (If-None-Match)}
+  /api/v1/hotspots:
+    get:
+      tags: [tráfico]
+      summary: "RF-06: Puntos de saturación crítica (DBSCAN sobre celdas calientes)"
+      parameters:
+        - {name: eps_m, in: query, schema: {type: number, default: 250}}
+        - {name: min_samples, in: query, schema: {type: integer, default: 2}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Hotspots'}}}}
+  /api/v1/edges/{edge_id}/forecast:
+    get:
+      tags: [tráfico]
+      summary: "RF-08: Pronóstico del tiempo de viaje de una arista a 15, 30 y 60 min"
+      parameters:
+        - {name: edge_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Forecast'}}}}
+        '404': {description: Arista inexistente}
+  /api/v1/stats:
+    get:
+      tags: [tráfico]
+      summary: "RF-11: Indicadores de eficiencia del desplazamiento"
+      parameters:
+        - {name: mode, in: query, schema: {type: string, enum: [dynamic, static]}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Stats'}}}}
+  /api/v1/alerts:
+    get:
+      tags: [alertas (IA semántica)]
+      summary: "RF-07: Listar avisos"
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pendiente, activa, expirada, descartada]}}
+        - {name: limit, in: query, schema: {type: integer, default: 50, maximum: 200}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Alert'}}}}}
+    post:
+      tags: [alertas (IA semántica)]
+      summary: "RF-07: Reportar aviso en texto libre (interpretado por IA semántica)"
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AlertIn'}}}}
+      responses:
+        '201': {description: Creado, content: {application/json: {schema: {$ref: '#/components/schemas/Alert'}}}}
+        '401': {description: No autenticado}
+  /api/v1/alerts/{alert_id}:
+    patch:
+      tags: [alertas (IA semántica)]
+      summary: "RF-09: Validar, expirar o descartar un aviso (operador)"
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: alert_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, properties: {status: {type: string, enum: [activa, expirada, descartada]}}}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Alert'}}}}
+        '403': {description: Rol insuficiente}
+        '404': {description: No encontrado}
+  /api/v1/observations:
+    post:
+      tags: [ingesta (M1/M2)]
+      summary: "RF-10: Ingesta por lotes de conteos vehiculares (YOLO11/ByteTrack o SUMO)"
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {items: {type: array, maxItems: 5000, items: {$ref: '#/components/schemas/Observation'}}}}
+      responses:
+        '202': {description: Aceptado}
+        '403': {description: Rol insuficiente}
+        '422': {description: Aristas inexistentes}
+  /api/v1/favorites:
+    get:
+      tags: [favoritos]
+      security: [{bearerAuth: []}]
+      summary: "RF-12: Lugares favoritos del conductor"
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Favorite'}}}}}
+    post:
+      tags: [favoritos]
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Favorite'}}}}
+      responses:
+        '201': {description: Creado, content: {application/json: {schema: {$ref: '#/components/schemas/Favorite'}}}}
+  /api/v1/favorites/{fav_id}:
+    delete:
+      tags: [favoritos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: fav_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '204': {description: Eliminado}
+        '404': {description: No encontrado}
+  /health/live:
+    get:
+      tags: [operación]
+      summary: Sonda de vida (Kubernetes liveness)
+      responses: {'200': {description: OK}}
+  /health/ready:
+    get:
+      tags: [operación]
+      summary: Sonda de disponibilidad (BD + caché)
+      responses: {'200': {description: OK}}
