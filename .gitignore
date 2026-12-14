@@ -15,3 +15,8 @@ terraform.tfvars
 *.jks
 *.p8
 *.p12
+
+# Datos descargados (pesados)
+data/raw/**
+!data/raw/*/
+!data/raw/*/.gitkeep
