@@ -12,6 +12,7 @@ Coloca cada descarga en su carpeta de `data/raw/`, con el nombre indicado. Los a
 | `bmd45/` | repositorio clonado | https://huggingface.co/datasets/iisc-aim/BMD-45 | CC BY 4.0 | M1 |
 | `tuktuk/` | repositorio clonado | https://huggingface.co/datasets/shravya11/tuk-tuk-detection | CC BY 4.0 | M1 |
 | `largest/` | archivos del conjunto (p. ej. `ca_his_raw_2019.h5`) | https://www.kaggle.com/datasets/liuxu77/largest | CC BY-NC 4.0 | M4 |
+| `onsv_lima/` | Excel del ONSV (siniestros, vehículos, personas) | Observatorio Nacional de Seguridad Vial (MTC): https://www.onsv.gob.pe/datosabiertos | Datos abiertos del Estado | M4 (gravedad y horas de riesgo) |
 | `incidentes_panama/` | archivo del conjunto (CSV/XLSX) | https://data.mendeley.com/datasets/tmwrd45m7x/2 | CC BY 4.0 | M4 |
 
 COCO no se descarga: Ultralytics trae los pesos preentrenados de YOLO11. Los feriados salen de la librería
@@ -45,5 +46,12 @@ lo genera la simulación SUMO a partir de OSM y del censo.
   `huggingface-cli download iisc-aim/BMD-45 --repo-type dataset --local-dir data/raw/bmd45/completo`.
 - `largest/`: requiere una cuenta de Kaggle (token de la API) o descargar `archive.zip` desde el navegador.
 - `incidentes_panama/`: Mendeley bloquea las descargas automáticas; se baja con "Download All" en el navegador.
+
+- `onsv_lima/`: recibido del usuario (el sitio del ONSV no acepta conexiones desde fuera del Perú). Base de
+  siniestros fatales 2021-2025 (preliminar): 9 106 siniestros en todo el país, cada uno con fecha, hora, clase,
+  fallecidos, lesionados, distrito, coordenadas, clima, tipo de vía y causa; más las bases de vehículos (12 667)
+  y personas (25 412) y el resumen anual 2008-2025. Recortes en CSV:
+  `siniestros_fatales_lima_callao_2021-2025.csv` (1 756) y `siniestros_fatales_huamanga_2021-2025.csv` (99),
+  todos con coordenadas.
 
 Para unir los archivos partidos: `cat nombre.part-* > nombre` (zip) o `cat nombre.tar.part-* | tar -xf -` (tar).
