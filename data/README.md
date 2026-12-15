@@ -44,7 +44,11 @@ lo genera la simulación SUMO a partir de OSM y del censo.
   validación (`_annotations_completo.coco.json`, `metadata_completo.jsonl`) y `vista_previa.jpg`.
   El conjunto completo se descarga en el equipo de entrenamiento con
   `huggingface-cli download iisc-aim/BMD-45 --repo-type dataset --local-dir data/raw/bmd45/completo`.
-- `largest/`: requiere una cuenta de Kaggle (token de la API) o descargar `archive.zip` desde el navegador.
+- `largest/`: el conjunto completo (36,8 GB: `ca_his_raw_2017.h5` a `ca_his_raw_2021.h5`, `ca_meta.csv`,
+  `ca_rn_adj.npy`) está en la PC del autor, en `C:\Users\edjor\Downloads\archive`. Aquí se guarda el
+  subconjunto estándar SD de LargeST: `largest_sd_2019.npz` con `flujo` (105 120 intervalos de 5 min × 716
+  sensores del condado de San Diego, 2019, float32; 2,16 % de valores faltantes) y `tiempo` (marcas en ns, UTC),
+  más `sd_meta.csv` (los 716 sensores) y `ca_meta.csv` (los 8 600 sensores de California).
 - `incidentes_panama/`: Mendeley bloquea las descargas automáticas; se baja con "Download All" en el navegador.
 
 - `onsv_lima/`: recibido del usuario (el sitio del ONSV no acepta conexiones desde fuera del Perú). Base de
