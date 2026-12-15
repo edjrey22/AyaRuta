@@ -17,3 +17,33 @@ Coloca cada descarga en su carpeta de `data/raw/`, con el nombre indicado. Los a
 COCO no se descarga: Ultralytics trae los pesos preentrenados de YOLO11. Los feriados salen de la librería
 `holidays` (`pip install holidays`). El tráfico por arista (flujo, ocupación, velocidad) no se descarga:
 lo genera la simulación SUMO a partir de OSM y del censo.
+
+## Estado (15/12/2026)
+
+- `open_meteo/lluvia_ayacucho.csv`: recibido. Lluvia y temperatura horarias del 01/01/2024 al 13/12/2026
+  (25 872 horas), celda de Open-Meteo en −13,11; −74,26 (2748 m).
+- `osm/`: extracto de OpenStreetMap de Ayacucho ya descargado (versión OSM del 07/11/2026, vía la distribución
+  de Overture Maps): vías, intersecciones, semáforos e infraestructura, uso de suelo y edificios (comprimido).
+  No hace falta el `peru-latest.osm.pbf`.
+- `inei/`: el PDF citado en la tesis ya no existe en el sitio del INEI (error 404) y el INEI aún no publica
+  cuadros distritales de los Censos 2025. Se guardaron las fuentes oficiales vigentes en gob.pe:
+  `censo2017_resultados_definitivos_tomo1.pdf` y `censo2017_cuadros_tomo1.xlsx` (Censo 2017, tomo I),
+  `proyecciones_poblacion_distrito_2018_2022.pdf/.xlsx` y `huamanga_poblacion_distrital_2018_2022.csv`
+  (16 distritos de Huamanga; 324 901 habitantes en 2022). Fuente:
+  https://www.gob.pe/institucion/inei/informes-publicaciones/3464927 y
+  https://www.gob.pe/institucion/inei/informes-publicaciones/4227182
+- `tuktuk/`: completo. `tuk-tuk-detection.tar.part-00` a `-02` (7 399 archivos, 990 MB).
+- `visdrone/`: VisDrone2019-DET completo (réplica de Ultralytics en GitHub, porque los enlaces de Google Drive
+  del README oficial superan su cuota): `VisDrone2019-DET-val.zip` (548 imágenes), `VisDrone2019-DET-test-dev.zip`
+  (1 610) y `VisDrone2019-DET-train.zip.part-00` a `-03` (6 471 imágenes, 1,55 GB). VisDrone-MOT no se
+  guardó: solo está en Google Drive (cuota agotada) y su peso (más de 9 GB) no cabe en la carpeta del proyecto.
+- `bmd45/`: el conjunto completo pesa 153 GB y la carpeta del proyecto admite unos 16 GB en total. Se guardó
+  `BMD-45-Val-muestra/`: 300 imágenes de validación (al menos 20 por cada una de las 13 clases, semilla 42) con
+  sus 3 875 cajas en `_annotations.coco.json`, más las anotaciones completas de las 10 194 imágenes de
+  validación (`_annotations_completo.coco.json`, `metadata_completo.jsonl`) y `vista_previa.jpg`.
+  El conjunto completo se descarga en el equipo de entrenamiento con
+  `huggingface-cli download iisc-aim/BMD-45 --repo-type dataset --local-dir data/raw/bmd45/completo`.
+- `largest/`: requiere una cuenta de Kaggle (token de la API) o descargar `archive.zip` desde el navegador.
+- `incidentes_panama/`: Mendeley bloquea las descargas automáticas; se baja con "Download All" en el navegador.
+
+Para unir los archivos partidos: `cat nombre.part-* > nombre` (zip) o `cat nombre.tar.part-* | tar -xf -` (tar).
