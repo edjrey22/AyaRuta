@@ -76,7 +76,7 @@ def delete_favorite(db: Session = Depends(get_db)) -> uc_fav.DeleteFavorite:
 def edge_states(c: Container = Depends(container), db: Session = Depends(get_db)) -> EdgeStateService:
     return EdgeStateService(repo.SqlRoadNetworkRepository(db), repo.SqlObservationRepository(db),
                             repo.SqlAlertRepository(db), c.cache, c.clock, c.params,
-                            ttl_s=c.settings.cache_ttl_forecast_s)
+                            ttl_s=c.settings.cache_ttl_forecast_s, model=c.volume_model, weather=c.weather)
 
 
 def plan_route(c: Container = Depends(container), db: Session = Depends(get_db),

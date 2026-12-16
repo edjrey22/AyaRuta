@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     ollama_url: str | None = None
     ollama_model: str = "qwen2.5:7b"
     seed_on_startup: bool = True
+    # Pronóstico (spec 007): "ridge" (entrenado con LargeST) o "blend" (mezcla estacional base)
+    forecast_model: str = "ridge"
+    # Clima para la capacidad: "openmeteo" (en vivo + respaldo), "climatologia" o "none"
+    weather_source: str = "climatologia"
     # Red vial a cargar en una base vacía: "malla" (7×7 de demostración y pruebas) o "ama" (red real OSM)
     seed_network: str = "malla"
 
