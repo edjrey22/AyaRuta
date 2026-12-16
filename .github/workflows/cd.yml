@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs: {tag: "${{ steps.meta.outputs.tag }}"}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: meta
         run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: production}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get install -y postgresql-client
       - name: Migraciones versionadas en Supabase
         run: bash database/scripts/migrar.sh
@@ -72,7 +72,7 @@ jobs:
     needs: desplegar-api
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -84,7 +84,7 @@ jobs:
     needs: desplegar-cdn
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: El CDN sirve el mapa de calor desde caché
         run: |
           curl -fsS -o /dev/null "${{ vars.PUBLIC_API_URL }}/api/v1/heatmap"
