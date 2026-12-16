@@ -43,8 +43,9 @@ objetivos de 48 dp, contraste AA del texto sobre fondo, la congestión nunca dep
 ## Navegación guiada en 3D (spec 010)
 Al elegir una ruta, la app pasa a una vista 3D con los edificios reales de OpenStreetMap y guía al
 conductor maniobra por maniobra (`mobile/src/navigation3d/`). Láminas en `mockups/navegacion_3d/`:
-`propuesta_visual.png` (dirección aprobada por el autor: tema automático día/noche) y los renders del
-mapa real (`mapa_*.png`) producidos por el mismo código de la app.
+`propuesta_visual.png` (dirección aprobada por el autor: tema automático día/noche), las capturas de la
+pantalla real de la app en el navegador (`app_*.png`, `app_panel.png`: vista previa y en marcha, día y noche,
+con la simulación del recorrido) y los renders del mapa (`mapa_*.png`).
 
 | Decisión | Motivo |
 |---|---|
