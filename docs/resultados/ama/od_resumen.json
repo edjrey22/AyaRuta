@@ -1,0 +1,15 @@
+{
+  "n": 36,
+  "media_estatico_s": 608.5,
+  "media_dinamico_s": 552.3,
+  "reduccion_media_pct": 9.2,
+  "sat_media_estatico_pct": 1.9,
+  "sat_media_dinamico_pct": 0.8,
+  "shapiro_p": 0.0758,
+  "t": 7.915,
+  "t_p": 1.313892243905797e-09,
+  "wilcoxon_W": 663.0,
+  "wilcoxon_p": 1.0811778977041554e-07,
+  "distancia_media_m": 4097.8,
+  "compute_ms_medio": 37.65
+}

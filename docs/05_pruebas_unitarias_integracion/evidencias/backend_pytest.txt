@@ -1,52 +1,93 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0
 rootdir: backend
 configfile: pyproject.toml
-plugins: anyio-4.16.0, cov-7.1.0
-collected 80 items
+plugins: anyio-4.16.0, cov-5.0.0
+collected 118 items
 
-tests/e2e/test_journey_e2e.py s                                          [  1%]
-tests/integration/test_api.py .................                          [ 22%]
-tests/integration/test_contract.py ..                                    [ 25%]
-tests/integration/test_rate_limit.py .                                   [ 26%]
-tests/unit/test_bpr.py ..........                                        [ 38%]
-tests/unit/test_cache_security.py ........                               [ 48%]
-tests/unit/test_forecast.py ......                                       [ 56%]
-tests/unit/test_routing.py ..........                                    [ 68%]
-tests/unit/test_semantic.py ...............                              [ 87%]
-tests/unit/test_spatial.py ..........                                    [100%]
+tests/integration/test_api.py ..................                         [ 15%]
+tests/integration/test_contract.py ..                                    [ 16%]
+tests/integration/test_rate_limit.py .                                   [ 17%]
+tests/integration/test_red_ama.py ...                                    [ 20%]
+tests/unit/test_arquitectura.py ....                                     [ 23%]
+tests/unit/test_bpr.py ..........                                        [ 32%]
+tests/unit/test_cache_security.py ........                               [ 38%]
+tests/unit/test_clasificador_avisos.py ......                            [ 44%]
+tests/unit/test_forecast.py ......                                       [ 49%]
+tests/unit/test_forecast_largest.py ...........                          [ 58%]
+tests/unit/test_red_builder.py ....                                      [ 61%]
+tests/unit/test_riesgo.py ..                                             [ 63%]
+tests/unit/test_routing.py ..........                                    [ 72%]
+tests/unit/test_semantic.py ...............                              [ 84%]
+tests/unit/test_spatial.py ..........                                    [ 93%]
+tests/unit/test_use_cases.py ........                                    [100%]
 
-================================ tests coverage ================================
-_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+---------- coverage: platform linux, python 3.13.18-final-0 ----------
+Name                                               Stmts   Miss  Cover
+----------------------------------------------------------------------
+app/__init__.py                                        1      0   100%
+app/application/__init__.py                            0      0   100%
+app/application/edge_states.py                        47      3    94%
+app/application/ports.py                              22      0   100%
+app/application/use_cases/__init__.py                  0      0   100%
+app/application/use_cases/alerts.py                   58      0   100%
+app/application/use_cases/auth.py                     43      0   100%
+app/application/use_cases/favorites.py                22      0   100%
+app/application/use_cases/forecast.py                 16      0   100%
+app/application/use_cases/heatmap.py                  32      0   100%
+app/application/use_cases/ingestion.py                23      0   100%
+app/application/use_cases/risk.py                     11      0   100%
+app/application/use_cases/routing.py                  72      1    99%
+app/bootstrap.py                                      25      0   100%
+app/domain/__init__.py                                 0      0   100%
+app/domain/entities.py                                91      1    99%
+app/domain/errors.py                                  17      0   100%
+app/domain/semantic/__init__.py                        0      0   100%
+app/domain/semantic/classifier.py                     33      0   100%
+app/domain/semantic/extraction.py                     80      5    94%
+app/domain/semantic/hybrid.py                         23      0   100%
+app/domain/traffic/__init__.py                         0      0   100%
+app/domain/traffic/bpr.py                             20      1    95%
+app/domain/traffic/forecast.py                        91      2    98%
+app/domain/traffic/parameters.py                      12      0   100%
+app/domain/traffic/risk.py                            35      0   100%
+app/domain/traffic/routing.py                        107      1    99%
+app/domain/traffic/spatial.py                         80      1    99%
+app/infrastructure/__init__.py                         0      0   100%
+app/infrastructure/cache.py                          102      9    91%
+app/infrastructure/config.py                          35      0   100%
+app/infrastructure/crashes.py                         13      0   100%
+app/infrastructure/forecasting.py                     60      4    93%
+app/infrastructure/persistence/__init__.py             0      0   100%
+app/infrastructure/persistence/base.py                 3      0   100%
+app/infrastructure/persistence/models.py              89      0   100%
+app/infrastructure/persistence/repositories.py       123      4    97%
+app/infrastructure/persistence/session.py             48      2    96%
+app/infrastructure/security.py                        28      0   100%
+app/infrastructure/seed/__init__.py                    0      0   100%
+app/infrastructure/seed/__main__.py                   12     12     0%
+app/infrastructure/seed/ayacucho.py                   71      1    99%
+app/infrastructure/seed/red_ama.py                    52      1    98%
+app/infrastructure/seed/red_builder.py                98      0   100%
+app/infrastructure/semantic/__init__.py                0      0   100%
+app/infrastructure/semantic/classifier_loader.py      10      0   100%
+app/infrastructure/semantic/ollama.py                 29      7    76%
+app/main.py                                           45      5    89%
+app/presentation/__init__.py                           0      0   100%
+app/presentation/http/__init__.py                      0      0   100%
+app/presentation/http/deps.py                         67      0   100%
+app/presentation/http/errors.py                       12      1    92%
+app/presentation/http/middleware.py                   26      0   100%
+app/presentation/http/routers/__init__.py              0      0   100%
+app/presentation/http/routers/alerts.py               15      0   100%
+app/presentation/http/routers/auth.py                 15      0   100%
+app/presentation/http/routers/favorites.py            16      0   100%
+app/presentation/http/routers/health.py               14      0   100%
+app/presentation/http/routers/ingestion.py            12      0   100%
+app/presentation/http/routers/traffic.py              42      0   100%
+app/presentation/http/schemas.py                     149      0   100%
+----------------------------------------------------------------------
+TOTAL                                               2147     61    97%
 
-Name                       Stmts   Miss  Cover
-----------------------------------------------
-app/__init__.py                1      0   100%
-app/api/__init__.py            0      0   100%
-app/api/deps.py               31      1    97%
-app/api/v1/__init__.py         0      0   100%
-app/api/v1/alerts.py          54      1    98%
-app/api/v1/auth.py            27      0   100%
-app/api/v1/misc.py            47      1    98%
-app/api/v1/traffic.py         41      0   100%
-app/core/__init__.py           0      0   100%
-app/core/config.py            30      0   100%
-app/core/errors.py            19      0   100%
-app/core/security.py          22      2    91%
-app/db/__init__.py             0      0   100%
-app/db/base.py                 3      0   100%
-app/db/session.py             47      1    98%
-app/main.py                   68      6    91%
-app/models/__init__.py        89      0   100%
-app/schemas/__init__.py      124      0   100%
-app/services/__init__.py       0      0   100%
-app/services/bpr.py           20      1    95%
-app/services/cache.py         92      5    95%
-app/services/forecast.py      58      1    98%
-app/services/routing.py      107      1    99%
-app/services/semantic.py     102     12    88%
-app/services/spatial.py       80      1    99%
-app/services/traffic.py      144      1    99%
-----------------------------------------------
-TOTAL                       1206     34    97%
-======================== 79 passed, 1 skipped in 5.86s =========================
+
+============================= 118 passed in 7.04s ==============================

@@ -4,13 +4,16 @@ import { check } from 'k6';
 
 export const BASE = __ENV.BASE_URL || 'http://localhost:8000';
 
-// Pares origen-destino dentro del centro histórico de Ayacucho (malla de demostración)
+// Pares origen-destino sobre la red vial real del AMA (intersecciones del experimento de 36 pares,
+// docs/resultados/ama) más el recorrido Plaza de Armas → Ciudad Universitaria
 export const OD = [
-  [-13.16014, -74.22742, -13.16614, -74.2213],
-  [-13.16614, -74.22742, -13.16014, -74.2213],
-  [-13.16314, -74.22742, -13.16314, -74.2213],
-  [-13.16014, -74.22436, -13.16614, -74.22436],
-  [-13.16114, -74.2264, -13.16514, -74.22232],
+  [-13.16314, -74.22436, -13.14530, -74.22180],  // Plaza de Armas → UNSCH
+  [-13.15097, -74.23429, -13.14952, -74.21623],  // n1040 → n4403
+  [-13.17502, -74.21918, -13.14932, -74.20669],  // n3107 → n3879
+  [-13.16696, -74.23061, -13.17112, -74.20227],  // n1760 → n3804
+  [-13.17079, -74.22904, -13.18122, -74.20551],  // n1717 → n2712
+  [-13.17546, -74.20075, -13.15214, -74.23286],  // n2820 → n761
+  [-13.15759, -74.22954, -13.18351, -74.21480],  // n668 → n2509
 ];
 
 // Umbrales = requisitos no funcionales RNF-01/RNF-02 (ver docs/01_problema_requerimientos)

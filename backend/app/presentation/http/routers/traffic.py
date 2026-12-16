@@ -23,12 +23,20 @@ def LON():  # noqa: N802
     return Query(..., ge=-180, le=180)
 
 
-def _cdn_headers(response: Response, request: Request, payload: dict, max_age: int, s_maxage: int) -> bool:
-    """ETag + Cache-Control con stale-while-revalidate para navegador y CDN. True si el cliente ya lo tiene."""
-    etag = '"' + hashlib.sha1(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest() + '"'
-    response.headers["ETag"] = etag
-    response.headers["Cache-Control"] = f"public, max-age={max_age}, s-maxage={s_maxage}, stale-while-revalidate=30"
-    return request.headers.get("if-none-match") == etag
+def _cacheable_json(request: Request, payload: dict, max_age: int, s_maxage: int,
+                    extra_headers: dict[str, str] | None = None) -> Response:
+    """Serializa una sola vez, calcula el ETag sobre esos bytes y responde 304 si el cliente ya lo tiene.
+
+    Las respuestas públicas grandes (mapa de calor, riesgo) se sirven sin revalidar el modelo de
+    respuesta: el caso de uso ya produce la forma documentada en OpenAPI y la prueba de contrato lo verifica.
+    """
+    body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).encode()
+    etag = '"' + hashlib.sha1(body).hexdigest() + '"'
+    headers = {"ETag": etag, **(extra_headers or {}),
+               "Cache-Control": f"public, max-age={max_age}, s-maxage={s_maxage}, stale-while-revalidate=30"}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
 @router.get("/routes", response_model=RouteOut, summary="Calcular ruta dinámica o estática")
@@ -41,13 +49,10 @@ def get_route(origin_lat: float = LAT(), origin_lon: float = LON(), dest_lat: fl
 
 
 @router.get("/heatmap", response_model=HeatmapOut, summary="Mapa de calor H3 con Gi*")
-def get_heatmap(request: Request, response: Response, res: int = Query(10, ge=7, le=11),
+def get_heatmap(request: Request, res: int = Query(10, ge=7, le=11),
                 uc: BuildHeatmap = Depends(deps.build_heatmap)):
     data, hit = uc.execute(res)
-    response.headers["X-Cache"] = "HIT" if hit else "MISS"
-    if _cdn_headers(response, request, data, 15, 60):
-        return Response(status_code=304, headers=dict(response.headers))
-    return data
+    return _cacheable_json(request, data, 15, 60, {"X-Cache": "HIT" if hit else "MISS"})
 
 
 @router.get("/hotspots", response_model=HotspotsOut, summary="Puntos de saturación crítica (DBSCAN)")
@@ -67,9 +72,7 @@ def stats(mode: RouteMode = Query(RouteMode.DYNAMIC), uc: GetTripStats = Depends
 
 
 @router.get("/risk", response_model=RiskOut, summary="Capa de riesgo vial (siniestros fatales del ONSV)")
-def get_risk(request: Request, response: Response, res: int = Query(8, ge=6, le=10),
+def get_risk(request: Request, res: int = Query(8, ge=6, le=10),
              uc: GetRoadRisk = Depends(deps.road_risk)):
-    data = uc.execute(res)
-    if _cdn_headers(response, request, data, 3600, 86400):  # datos históricos: caché larga en el CDN
-        return Response(status_code=304, headers=dict(response.headers))
-    return data
+    # datos históricos: caché larga en el CDN
+    return _cacheable_json(request, uc.execute(res), 3600, 86400)

@@ -50,7 +50,7 @@ def create_app() -> FastAPI:
         docs_url="/docs", openapi_url="/openapi.json",
     )
     app.state.container = Container.build(s)
-    app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)  # nivel 9 cuesta CPU sin ganar tamaño
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["*"], allow_headers=["*"])
     app.add_exception_handler(DomainError, domain_error_handler)
     middleware.install(app)
