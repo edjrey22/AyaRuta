@@ -13,6 +13,7 @@ from app.infrastructure.cache import Cache
 from app.infrastructure.config import Settings
 from app.infrastructure.forecasting import build_weather, load_volume_model
 from app.infrastructure.security import BcryptPasswordHasher, JwtTokenService, SystemClock
+from app.infrastructure.semantic.classifier_loader import load_classifier
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Container:
     params: TrafficParameters
     volume_model: Any
     weather: Any
+    classifier: Any
 
     @classmethod
     def build(cls, s: Settings) -> Container:
@@ -39,4 +41,5 @@ class Container:
                                      saturation_threshold=s.saturation_threshold),
             volume_model=load_volume_model(s.forecast_model),
             weather=build_weather(s.weather_source),
+            classifier=load_classifier() if s.semantic_classifier else None,
         )

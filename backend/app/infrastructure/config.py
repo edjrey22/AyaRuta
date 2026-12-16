@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     forecast_model: str = "ridge"
     # Clima para la capacidad: "openmeteo" (en vivo + respaldo), "climatologia" o "none"
     weather_source: str = "climatologia"
+    # IA semántica: combinar las reglas con el clasificador entrenado con avisos reales (spec 008)
+    semantic_classifier: bool = True
     # Red vial a cargar en una base vacía: "malla" (7×7 de demostración y pruebas) o "ama" (red real OSM)
     seed_network: str = "malla"
 

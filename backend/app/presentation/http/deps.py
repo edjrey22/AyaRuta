@@ -114,7 +114,7 @@ def ingest_observations(c: Container = Depends(container),
 def report_alert(c: Container = Depends(container), db: Session = Depends(get_db)) -> uc_alerts.ReportAlert:
     network = repo.SqlRoadNetworkRepository(db)
     gazetteer = network.street_names() or None
-    extractor = build_extractor(c.settings.ollama_url, c.settings.ollama_model, gazetteer)
+    extractor = build_extractor(c.settings.ollama_url, c.settings.ollama_model, gazetteer, c.classifier)
     return uc_alerts.ReportAlert(repo.SqlAlertRepository(db), network, extractor, c.cache, c.clock)
 
 
