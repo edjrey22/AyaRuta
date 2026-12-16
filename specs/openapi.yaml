@@ -6,11 +6,11 @@ info:
     Contrato de la API del sistema inteligente de rutas vehiculares (SDD: esta especificación
     se escribe ANTES del código; las pruebas de contrato verifican que la implementación la cumpla).
 servers:
-  - url: https://api.ayaruta.pe/api/v1
+  - url: https://api.ayaruta.pe
     description: Producción
-  - url: https://staging-api.ayaruta.pe/api/v1
+  - url: https://staging-api.ayaruta.pe
     description: Pre-producción
-  - url: http://localhost:8000/api/v1
+  - url: http://localhost:8000
     description: Desarrollo local
 security:
   - {}
@@ -185,6 +185,7 @@ paths:
   /api/v1/auth/me:
     get:
       tags: [autenticación]
+      summary: "RF-02: Consultar el perfil del conductor autenticado"
       security: [{bearerAuth: []}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
@@ -298,6 +299,7 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Favorite'}}}}}
     post:
       tags: [favoritos]
+      summary: "RF-12: Guardar un lugar favorito"
       security: [{bearerAuth: []}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Favorite'}}}}
       responses:
@@ -305,6 +307,7 @@ paths:
   /api/v1/favorites/{fav_id}:
     delete:
       tags: [favoritos]
+      summary: "RF-12: Eliminar un lugar favorito propio"
       security: [{bearerAuth: []}]
       parameters:
         - {name: fav_id, in: path, required: true, schema: {type: integer}}

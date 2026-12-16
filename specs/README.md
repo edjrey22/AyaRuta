@@ -6,6 +6,8 @@ verifican que el código cumpla lo especificado.
 
 ```
 constitution.md            Principios no negociables del proyecto
+TRAZABILIDAD.md            Matriz requisito → spec → prueba (generada y verificada en CI)
+tools/                     verificar_trazabilidad.py
 openapi.yaml               Contrato de la API (lo valida CI y lo prueba tests/integration/test_contract.py)
 NNN-funcionalidad/
   spec.md                  QUÉ y POR QUÉ: historias de usuario y criterios de aceptación (Gherkin)

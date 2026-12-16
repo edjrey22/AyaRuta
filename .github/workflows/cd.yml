@@ -28,6 +28,8 @@ jobs:
 
   staging:
     needs: publicar-imagen
+    # Se activa cuando el entorno de despliegue existe (variable del repositorio DEPLOY_ENABLED=true)
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: {name: staging, url: "https://staging-api.ayaruta.pe/docs"}
     steps:
@@ -48,6 +50,7 @@ jobs:
 
   produccion:
     needs: [publicar-imagen, staging]
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: {name: production, url: "https://api.ayaruta.pe/docs"}   # requiere aprobación
     steps:

@@ -55,7 +55,7 @@ cd mobile && npm ci && EXPO_PUBLIC_API_URL=http://<tu-IP>:8000 npx expo start
 ```
 
 ## Estado verificado (13/12/2026)
-- Backend: 79 pruebas unitarias y de integración pasan, cobertura 97 %; E2E de API contra
+- Backend: 80 pruebas unitarias y de integración pasan, cobertura 97 %; E2E de API contra
   PostgreSQL 16 + Redis 7 reales pasa.
 - App móvil: 39 pruebas pasan, cobertura 95 %; `tsc` sin errores.
 - Migraciones aplicadas en PostgreSQL 16.

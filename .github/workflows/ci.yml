@@ -27,6 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npx -y @redocly/cli@latest lint specs/openapi.yaml --skip-rule operation-4xx-response --skip-rule security-defined
+      - name: Trazabilidad requisito → spec → prueba
+        run: python3 specs/tools/verificar_trazabilidad.py
 
   mobile:
     name: Móvil · typecheck + pruebas
@@ -85,5 +87,5 @@ jobs:
       - uses: docker/build-push-action@v6
         with: {context: backend, push: false, tags: "ayaruta-api:ci", cache-from: type=gha, cache-to: "type=gha,mode=max"}
       - name: Escaneo de vulnerabilidades
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with: {image-ref: "ayaruta-api:ci", severity: "CRITICAL,HIGH", exit-code: "0"}

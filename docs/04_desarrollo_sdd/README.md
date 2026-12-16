@@ -22,6 +22,16 @@ En SDD la especificación precede al código y lo gobierna. En AyaRuta se aplic�
 | 001 Ruteo dinámico | `specs/001-ruteo-dinamico/` | `test_routing.py`, `test_bpr.py`, `test_api.py::test_dynamic_route…`, k6 |
 | 002 Mapa de calor | `specs/002-mapa-de-calor/` | `test_spatial.py`, `test_api.py::test_heatmap_cache_and_etag` |
 | 003 Avisos IA | `specs/003-avisos-ia-semantica/` | `test_semantic.py`, `test_api.py::test_low_confidence…` |
-| 004 Cuentas | `specs/004-cuentas-y-favoritos/` | `test_api.py::test_register…`, `LoginScreen.test.tsx` |
+| 004 Cuentas y favoritos | `specs/004-cuentas-y-favoritos/` | `test_api.py::test_register…`, `test_favorites_are_private…`, `LoginScreen.test.tsx` |
+| 005 Ingesta e indicadores | `specs/005-ingesta-e-indicadores/` | `test_api.py::test_observation_ingest…`, `test_route_logs_trip_and_stats` |
+
+La matriz completa (requisito → historia → spec → tareas → pruebas) está en
+[`specs/TRAZABILIDAD.md`](../../specs/TRAZABILIDAD.md). La genera y comprueba
+`specs/tools/verificar_trazabilidad.py`, que corre en el job `contrato` de CI y falla si una spec nombra
+una prueba inexistente, si un requisito RF del contrato OpenAPI no tiene spec o si queda una tarea sin cerrar.
+
+**Ejemplo del ciclo SDD aplicado:** al completar la spec 004 se detectó que el criterio «un conductor
+solo ve y borra sus propios favoritos» no tenía prueba; se escribió
+`test_favorites_are_private_to_their_owner` antes de dar la tarea T5 por cerrada.
 
 La plantilla de PR (`.github/pull_request_template.md`) exige marcar que la spec se actualizó antes del código.

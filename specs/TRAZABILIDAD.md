@@ -1,0 +1,11 @@
+# Matriz de trazabilidad SDD
+
+Generada por `specs/tools/verificar_trazabilidad.py`; CI falla si alguna referencia se rompe.
+
+| Spec | Requisitos | Historias | Tareas | Pruebas que la verifican |
+|---|---|---|---|---|
+| 001-ruteo-dinamico | RF-03, RF-04, RF-08 | HU-03, HU-04, HU-08 | 8 | `load.js`<br>`test_alert_closure_changes_route_and_invalidates_cache`<br>`test_bpr.py`<br>`test_contract.py`<br>`test_dynamic_route_is_not_slower_than_static`<br>`test_forecast.py`<br>`test_forecast_endpoint`<br>`test_forecast_returns_three_horizons_and_closure_is_impassable`<br>`test_route_param_validation`<br>`test_routing.py` |
+| 002-mapa-de-calor | RF-05, RF-06 | HU-05, HU-06 | 6 | `test_dbscan_two_clusters_and_noise`<br>`test_gistar_marks_hot_center_and_cold_periphery`<br>`test_heatmap_cache_and_etag`<br>`test_hotspots` |
+| 003-avisos-ia-semantica | RF-07, RF-09 | HU-07, HU-09 | 5 | `test_low_confidence_alert_is_pending_and_operator_validates`<br>`test_semantic.py` |
+| 004-cuentas-y-favoritos | RF-01, RF-02, RF-12 | HU-01/02, HU-12 | 8 | `01_registro_login.yaml`<br>`LoginScreen.test.tsx`<br>`ProfileRegister.test.tsx`<br>`client.test.ts`<br>`test_favorites_are_private_to_their_owner`<br>`test_favorites_crud`<br>`test_jwt_roundtrip_and_tampering`<br>`test_login_wrong_password`<br>`test_me_requires_token`<br>`test_password_hashing`<br>`test_register_login_me_flow`<br>`test_register_validation` |
+| 005-ingesta-e-indicadores | RF-10, RF-11 | HU-10, HU-11 | 6 | `ProfileRegister.test.tsx`<br>`alerts_write.js`<br>`test_observation_ingest_requires_operator`<br>`test_route_logs_trip_and_stats` |

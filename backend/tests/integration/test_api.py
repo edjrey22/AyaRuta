@@ -1,6 +1,6 @@
 import pytest
 
-from tests.conftest import DEST, ORIGIN
+from tests.conftest import DEST, ORIGIN, _token
 
 pytestmark = pytest.mark.integration
 
@@ -130,3 +130,13 @@ def test_favorites_crud(client, driver_headers):
 def test_metrics_endpoint(client):
     client.get("/health/live")
     assert "http_requests_total" in client.get("/metrics").text
+
+
+def test_favorites_are_private_to_their_owner(client, driver_headers):
+    """Spec 004: un conductor solo ve y borra sus propios favoritos (ajenos ⇒ 404)."""
+    otro = {"Authorization": f"Bearer {_token(client, 'otra@ayaruta.pe', 'Otra#20270')}"}
+    f = client.post("/api/v1/favorites", headers=driver_headers,
+                    json={"label": "Casa", "lat": -13.16, "lon": -74.22}).json()
+    assert client.get("/api/v1/favorites", headers=otro).json() == []
+    assert client.delete(f"/api/v1/favorites/{f['id']}", headers=otro).status_code == 404
+    assert len(client.get("/api/v1/favorites", headers=driver_headers).json()) == 1
