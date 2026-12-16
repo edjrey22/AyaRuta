@@ -6,7 +6,7 @@ pydantic==2.*
 pydantic-settings==2.*
 email-validator==2.*
 python-jose[cryptography]==3.3.*
-bcrypt==4.*
+bcrypt==5.*
 h3==4.*
 numpy==2.*
 redis==5.*
