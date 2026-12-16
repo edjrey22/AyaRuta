@@ -1,12 +1,12 @@
 # ---- Etapa 1: dependencias ----
-FROM python:3.12-slim AS deps
+FROM python:3.15-slim AS deps
 WORKDIR /app
 RUN pip install --no-cache-dir --upgrade pip
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---- Etapa 2: imagen final mínima, usuario sin privilegios ----
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=deps /install /usr/local
