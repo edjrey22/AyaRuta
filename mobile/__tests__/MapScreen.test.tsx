@@ -38,7 +38,7 @@ it('usa la ubicación GPS como origen', async () => {
   expect(await screen.findByText('¿A dónde vas?')).toBeTruthy();
 });
 
-it('inicia la navegación 3D con la ruta calculada (spec 007)', async () => {
+it('inicia la navegación 3D con la ruta calculada (spec 010)', async () => {
   const api = { heatmap: jest.fn().mockResolvedValue(heat), route: jest.fn().mockResolvedValue(route) };
   const onStart = jest.fn();
   await renderWithProviders(<SafeAreaProvider initialMetrics={metrics}><MapScreen onStartNavigation={onStart} /></SafeAreaProvider>, api);

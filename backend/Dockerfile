@@ -14,6 +14,9 @@ COPY app ./app
 RUN useradd -u 10001 -m ayaruta
 USER ayaruta
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/live')"
-# Varios workers por contenedor; el escalado horizontal lo hace Kubernetes (HPA)
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers"]
+ENV PORT=8000 WEB_CONCURRENCY=2
+HEALTHCHECK --interval=15s --timeout=3s CMD python -c "import os,urllib.request;urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/health/live')"
+# Varios workers por contenedor (WEB_CONCURRENCY); el escalado horizontal lo hace la plataforma
+# (Render en el despliegue gratuito, HPA de Kubernetes en el escenario de crecimiento).
+# PORT lo define la plataforma (Render usa 10000).
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_CONCURRENCY} --proxy-headers --forwarded-allow-ips='*'"]

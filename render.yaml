@@ -1,0 +1,37 @@
+# Blueprint de Render (plan gratuito): API AyaRuta en Docker.
+# La base de datos es Supabase (PostgreSQL) y la caché es Upstash (Redis); sus URL se cargan como secretos.
+services:
+  - type: web
+    name: ayaruta-api
+    runtime: docker
+    plan: free
+    region: virginia            # la región gratuita más cercana a Perú
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    autoDeploy: false           # despliega el pipeline de CD (deploy hook) solo si CI pasa
+    envVars:
+      - key: AYARUTA_ENVIRONMENT
+        value: production
+      - key: AYARUTA_DATABASE_URL       # Supabase: postgresql+psycopg://postgres.<ref>:<clave>@<pooler>:6543/postgres
+        sync: false
+      - key: AYARUTA_DB_TRANSACTION_POOLER
+        value: "true"
+      - key: AYARUTA_DB_POOL_SIZE
+        value: "5"
+      - key: AYARUTA_DB_MAX_OVERFLOW
+        value: "5"
+      - key: AYARUTA_REDIS_URL          # Upstash: rediss://default:<clave>@<host>:6379
+        sync: false
+      - key: AYARUTA_JWT_SECRET
+        generateValue: true
+      - key: AYARUTA_SEED_ON_STARTUP
+        value: "false"                  # la carga inicial la hace el pipeline (python -m app.infrastructure.seed)
+      - key: AYARUTA_SEED_NETWORK
+        value: ama
+      - key: AYARUTA_WEATHER_SOURCE
+        value: openmeteo
+      - key: AYARUTA_RATE_LIMIT_PER_MINUTE
+        value: "600"
+      - key: WEB_CONCURRENCY
+        value: "1"                      # 512 MB de RAM en el plan gratuito

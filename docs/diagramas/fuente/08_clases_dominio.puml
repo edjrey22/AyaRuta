@@ -1,112 +1,186 @@
 @startuml clases
 !include _estilo.iuml
-title Diagrama de clases · Dominio y servicios
+title Diagrama de clases · Arquitectura limpia (dominio, aplicación e infraestructura)
 hide empty members
-package "Modelo persistente" {
+skinparam packageStyle rectangle
+
+package "domain" #F7F9FC {
+  enum Role {
+    conductor
+    operador
+    admin
+  }
+  enum AlertStatus {
+    pendiente
+    activa
+    expirada
+    descartada
+  }
   class User {
-    id
     email
     full_name
     password_hash
     role
     is_active
+    +can(roles)
   }
-  class Node {
-    id
-    osm_id
+  class Favorite {
+    user_id
+    label
     lat
     lon
-    has_signal
-    signal_cycle_s
-    signal_green_s
-  }
-  class Edge {
-    id
-    name
-    length_m
-    free_speed_kmh
-    capacity_vph
-    lanes
-    h3_cell
-  }
-  class TrafficObservation {
-    id
-    observed_at
-    volume_vph
-    speed_kmh
-    source
+    +belongs_to(user_id)
   }
   class Alert {
-    id
     raw_text
     category
     severity
     status
+    edge_id
     starts_at
     ends_at
     confidence
+    +decide_initial_status()
+    +is_effective(now)
   }
-  class Favorite {
-    id
-    label
-    lat
-    lon
+  class Observation {
+    edge_id
+    volume_vph
+    observed_at
+    source
   }
-  class TripLog {
+  class TripRecord {
     mode
     distance_m
     eta_s
     free_flow_s
     saturated_pct
-    compute_ms
   }
-}
-Node "1" -- "*" Edge : origen/destino
-Edge "1" -- "*" TrafficObservation
-Edge "0..1" -- "*" Alert
-User "1" -- "*" Favorite
-User "1" -- "*" Alert : reporta
-User "0..1" -- "*" TripLog
-
-package "Servicios de aplicación" {
-  class TrafficService {
-    +edge_states(h): dict
-    +route(o, d, mode): dict
-    +heatmap(res): dict
-    +hotspots(eps, min): dict
-    +forecast_for_edge(id): dict
+  class Crash {
+    code
+    kind
+    deaths
+    injured
+    lat
+    lon
   }
   class RoadGraph {
     nodes
     edges
-    adj
-    +nearest_node()
-    +max_speed_ms
+    +nearest_node(lat, lon)
   }
-  class Cache {
-    +get_or_set()
-    +invalidate(ns)
-    +stats()
+  class TrafficParameters {
+    α
+    β
+    λ
+    umbral v/c
+    +horizon_for(min)
   }
+  interface VolumeModel {
+    +predict(history, at)
+  }
+  class RidgeHorizonModel
+  class SeasonalBlendModel
   interface AlertExtractor {
     +extract(text, now): ParsedAlert
   }
   class RuleBasedExtractor
-  class OllamaExtractor
-  interface VolumeModel {
-    +predict(history, at): float
+  class HybridExtractor
+  class TextIncidentClassifier {
+    +incident_probability(text)
+    +incident_type(text)
   }
-  class SeasonalBlendModel
+  User --> Role
+  Alert --> AlertStatus
+  VolumeModel <|.. RidgeHorizonModel
+  VolumeModel <|.. SeasonalBlendModel
+  AlertExtractor <|.. RuleBasedExtractor
+  AlertExtractor <|.. HybridExtractor
+  HybridExtractor o--> AlertExtractor : decora
+  HybridExtractor --> TextIncidentClassifier
 }
-AlertExtractor <|.. RuleBasedExtractor
+
+package "application" #FFF8F0 {
+  interface UserRepository
+  interface AlertRepository
+  interface RoadNetworkRepository
+  interface ObservationRepository
+  interface TripLogRepository
+  interface FavoriteRepository
+  interface CrashRepository
+  interface Cache
+  interface WeatherProvider
+  interface TokenService
+  interface PasswordHasher
+  class EdgeStateService {
+    +states(h)
+    +forecast(edge, ...)
+    +capacity_factor(h)
+  }
+  class PlanRoute {
+    +execute(RouteQuery)
+  }
+  class BuildHeatmap {
+    +execute(res)
+  }
+  class FindHotspots
+  class ForecastEdge
+  class ReportAlert {
+    +execute(cmd)
+  }
+  class ChangeAlertStatus
+  class IngestObservations
+  class RegisterDriver
+  class Authenticate
+  class GetRoadRisk
+  EdgeStateService --> RoadNetworkRepository
+  EdgeStateService --> ObservationRepository
+  EdgeStateService --> AlertRepository
+  EdgeStateService --> Cache
+  EdgeStateService --> VolumeModel
+  EdgeStateService --> WeatherProvider
+  PlanRoute --> EdgeStateService
+  PlanRoute --> TripLogRepository
+  PlanRoute --> CrashRepository
+  BuildHeatmap --> EdgeStateService
+  FindHotspots --> BuildHeatmap
+  ForecastEdge --> EdgeStateService
+  ReportAlert --> AlertExtractor
+  ReportAlert --> AlertRepository
+  IngestObservations --> ObservationRepository
+  RegisterDriver --> UserRepository
+  RegisterDriver --> PasswordHasher
+  Authenticate --> TokenService
+  GetRoadRisk --> CrashRepository
+}
+
+package "infrastructure" #F1F8F4 {
+  class SqlUserRepository
+  class SqlAlertRepository
+  class SqlRoadNetworkRepository
+  class SqlObservationRepository
+  class SqlTripLogRepository
+  class SqlFavoriteRepository
+  class JsonCrashRepository
+  class "Cache (Redis / memoria)" as RedisCache
+  class OpenMeteoWeather
+  class ClimatologyWeather
+  class JwtTokenService
+  class BcryptPasswordHasher
+  class OllamaExtractor
+}
+UserRepository <|.. SqlUserRepository
+AlertRepository <|.. SqlAlertRepository
+RoadNetworkRepository <|.. SqlRoadNetworkRepository
+ObservationRepository <|.. SqlObservationRepository
+TripLogRepository <|.. SqlTripLogRepository
+FavoriteRepository <|.. SqlFavoriteRepository
+CrashRepository <|.. JsonCrashRepository
+Cache <|.. RedisCache
+WeatherProvider <|.. OpenMeteoWeather
+WeatherProvider <|.. ClimatologyWeather
+OpenMeteoWeather o--> ClimatologyWeather : respaldo
+TokenService <|.. JwtTokenService
+PasswordHasher <|.. BcryptPasswordHasher
 AlertExtractor <|.. OllamaExtractor
-OllamaExtractor o-- RuleBasedExtractor : fallback
-VolumeModel <|.. SeasonalBlendModel
-TrafficService --> RoadGraph
-TrafficService --> Cache
-TrafficService ..> VolumeModel
-note bottom of TrafficService
-  usa funciones puras: bpr_time_s, hcm_uniform_delay_s,
-  shortest_path (A*/Dijkstra), getis_ord_gi_star, dbscan
-end note
 @enduml

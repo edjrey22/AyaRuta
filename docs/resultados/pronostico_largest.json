@@ -1,0 +1,100 @@
+{
+  "sensores": 250,
+  "intervalos_15min": 35040,
+  "particion": "entrenamiento ene–oct 2019, prueba nov–dic 2019",
+  "horizontes": {
+    "15": {
+      "modelo": {
+        "mae": 0.0705,
+        "rmse": 0.1036,
+        "mape": 10.0575,
+        "mae_veh_h": 213.1,
+        "rmse_veh_h": 313.1
+      },
+      "persistencia": {
+        "mae": 0.0733,
+        "rmse": 0.1074,
+        "mape": 10.3498,
+        "mae_veh_h": 221.7,
+        "rmse_veh_h": 324.5
+      },
+      "perfil_semanal": {
+        "mae": 0.2071,
+        "rmse": 0.2979,
+        "mape": 33.9271,
+        "mae_veh_h": 626.0,
+        "rmse_veh_h": 900.2
+      },
+      "mezcla_estacional_base": {
+        "mae": 0.0787,
+        "rmse": 0.1125,
+        "mape": 11.811,
+        "mae_veh_h": 237.9,
+        "rmse_veh_h": 340.0
+      },
+      "mejora_mae_vs_persistencia_pct": 3.8
+    },
+    "30": {
+      "modelo": {
+        "mae": 0.0924,
+        "rmse": 0.1372,
+        "mape": 13.6838,
+        "mae_veh_h": 279.2,
+        "rmse_veh_h": 414.6
+      },
+      "persistencia": {
+        "mae": 0.1048,
+        "rmse": 0.1534,
+        "mape": 15.0928,
+        "mae_veh_h": 316.6,
+        "rmse_veh_h": 463.5
+      },
+      "perfil_semanal": {
+        "mae": 0.2072,
+        "rmse": 0.2979,
+        "mape": 33.9265,
+        "mae_veh_h": 626.0,
+        "rmse_veh_h": 900.3
+      },
+      "mezcla_estacional_base": {
+        "mae": 0.101,
+        "rmse": 0.147,
+        "mape": 15.0804,
+        "mae_veh_h": 305.3,
+        "rmse_veh_h": 444.1
+      },
+      "mejora_mae_vs_persistencia_pct": 11.8
+    },
+    "60": {
+      "modelo": {
+        "mae": 0.1091,
+        "rmse": 0.1664,
+        "mape": 17.0353,
+        "mae_veh_h": 329.6,
+        "rmse_veh_h": 502.7
+      },
+      "persistencia": {
+        "mae": 0.1663,
+        "rmse": 0.2367,
+        "mape": 25.2322,
+        "mae_veh_h": 502.6,
+        "rmse_veh_h": 715.3
+      },
+      "perfil_semanal": {
+        "mae": 0.2072,
+        "rmse": 0.298,
+        "mape": 33.9241,
+        "mae_veh_h": 626.2,
+        "rmse_veh_h": 900.4
+      },
+      "mezcla_estacional_base": {
+        "mae": 0.1459,
+        "rmse": 0.2102,
+        "mape": 22.3597,
+        "mae_veh_h": 440.8,
+        "rmse_veh_h": 635.3
+      },
+      "mejora_mae_vs_persistencia_pct": 34.4
+    }
+  }
+}

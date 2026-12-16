@@ -4,8 +4,7 @@ from __future__ import annotations
 from app.application.edge_states import EdgeStateService
 from app.application.ports import Clock, RoadNetworkRepository
 from app.domain.errors import NotFoundError
-from app.domain.traffic.forecast import forecast_edge
-from app.domain.traffic.parameters import TrafficParameters
+from app.domain.traffic.parameters import HORIZONS_MIN, TrafficParameters
 
 
 class ForecastEdge:
@@ -19,8 +18,7 @@ class ForecastEdge:
             raise NotFoundError(f"Arista {edge_id} no existe")
         hist = self.edge_states.history().get(edge_id, [])
         sev = self.edge_states.severity_by_edge().get(edge_id, 0.0)
-        fcs = forecast_edge(hist, self.clock.now(), e.length_m, e.free_speed_kmh, e.capacity_vph, sev,
-                            alpha=self.params.bpr_alpha, beta=self.params.bpr_beta)
+        fcs = [self.edge_states.forecast(edge_id, hist, sev, (h,))[0] for h in HORIZONS_MIN]
         return {"edge_id": edge_id, "name": e.name, "alert_severity": sev, "forecasts": [
             {"horizon_min": f.horizon_min, "volume_vph": f.volume_vph, "capacity_eff_vph": f.capacity_eff_vph,
              "vc": round(min(f.vc, 9.99), 3), "travel_time_s": round(min(f.travel_time_s, 1e9), 1),

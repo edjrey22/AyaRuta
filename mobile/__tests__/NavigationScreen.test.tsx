@@ -1,4 +1,4 @@
-// Spec 007 · T6: pantalla de navegación 3D (vista previa → guía → llegada).
+// Spec 010 · T6: pantalla de navegación 3D (vista previa → guía → llegada).
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

@@ -2,7 +2,7 @@ import type { Route } from '../../api/types';
 import { buildPolyline, distance, type LngLat, pointAt, type Polyline, project } from './geo';
 import { buildManeuvers, type Maneuver } from './maneuvers';
 
-/** Umbrales de la spec 007. */
+/** Umbrales de la spec 010. */
 export const OFF_ROUTE_M = 40;
 export const OFF_ROUTE_READINGS = 2;
 export const ARRIVE_M = 25;
@@ -74,7 +74,7 @@ export type Notice =
 
 export interface NavView {
   next: Maneuver;
-  /** Distancia a la próxima maniobra, ya redondeada (spec 007, regla 2). */
+  /** Distancia a la próxima maniobra, ya redondeada (spec 010, regla 2). */
   toNext: number;
   then: Maneuver | null;
   remainingM: number;

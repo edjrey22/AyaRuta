@@ -1,4 +1,4 @@
-// Spec 007 · T1: geometría de la ruta.
+// Spec 010 · T1: geometría de la ruta.
 import { bearing, bounds, buildPolyline, distance, pointAt, project, splitAt, turnAngle } from '../src/navigation3d/domain/geo';
 import { navRoute } from './navFixture';
 

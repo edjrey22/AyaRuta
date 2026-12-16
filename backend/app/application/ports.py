@@ -12,6 +12,8 @@ from typing import Any, Protocol
 
 from app.domain.entities import Alert, AlertStatus, Favorite, Observation, RouteMode, TripRecord, TripStats, User
 from app.domain.semantic.extraction import AlertExtractor  # noqa: F401  (re-exportado como puerto)
+from app.domain.traffic.forecast import VolumeModel  # noqa: F401  (re-exportado como puerto)
+from app.domain.traffic.risk import Crash
 from app.domain.traffic.routing import RoadGraph
 
 # ---------- persistencia ----------
@@ -54,6 +56,10 @@ class TripLogRepository(Protocol):
     def stats(self, mode: RouteMode) -> TripStats: ...
 
 
+class CrashRepository(Protocol):
+    def all(self) -> list[Crash]: ...
+
+
 # ---------- servicios técnicos ----------
 
 
@@ -70,6 +76,10 @@ class PasswordHasher(Protocol):
 class TokenService(Protocol):
     def issue(self, subject: str) -> str: ...
     def subject_of(self, token: str) -> str | None: ...
+
+
+class WeatherProvider(Protocol):
+    def capacity_factor(self, at: datetime) -> float: ...
 
 
 class Clock(Protocol):

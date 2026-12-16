@@ -5,11 +5,12 @@ import time
 from dataclasses import dataclass
 
 from app.application.edge_states import EdgeStateService
-from app.application.ports import RoadNetworkRepository, TripLogRepository
+from app.application.ports import CrashRepository, RoadNetworkRepository, TripLogRepository
 from app.domain.entities import RouteMode, TripRecord
 from app.domain.errors import NoRouteError
 from app.domain.traffic.bpr import free_flow_time_s, hcm_uniform_delay_s
 from app.domain.traffic.parameters import TrafficParameters
+from app.domain.traffic.risk import crashes_near_path
 from app.domain.traffic.routing import GEdge, RoadGraph, distance_heuristic, shortest_path, time_heuristic
 
 
@@ -59,8 +60,9 @@ class RouteEvaluator:
 
 class PlanRoute:
     def __init__(self, network: RoadNetworkRepository, edge_states: EdgeStateService,
-                 trips: TripLogRepository, params: TrafficParameters):
+                 trips: TripLogRepository, params: TrafficParameters, crashes: CrashRepository | None = None):
         self.network, self.edge_states, self.trips, self.params = network, edge_states, trips, params
+        self.crashes = crashes
 
     def execute(self, q: RouteQuery) -> dict:
         t_start = time.perf_counter()
@@ -85,6 +87,8 @@ class PlanRoute:
                           "dynamic_saturated_pct": m_d["saturated_pct"]}
         on_route = set(chosen.edge_ids)
         avoided = [k for k, v in st.items() if v["sev"] > 0 and int(k) not in on_route]
+        path = [(g.nodes[n].lat, g.nodes[n].lon) for n in chosen.node_ids]
+        near = crashes_near_path(path, self.crashes.all()) if self.crashes else []
         compute_ms = round((time.perf_counter() - t_start) * 1000, 2)
         self.trips.add(TripRecord(mode=q.mode, origin_lat=q.origin_lat, origin_lon=q.origin_lon,
                                   dest_lat=q.dest_lat, dest_lon=q.dest_lon, distance_m=metrics["distance_m"],
@@ -93,7 +97,8 @@ class PlanRoute:
                                   user_id=q.user_id))
         return {
             "mode": q.mode.value, "horizon_min": horizon, "origin_node": src.id, "destination_node": dst.id,
-            "path": [{"lat": g.nodes[n].lat, "lon": g.nodes[n].lon} for n in chosen.node_ids],
+            "path": [{"lat": la, "lon": lo} for la, lo in path],
             "edges": [{"id": eid, "name": g.edges[eid].name, "vc": st[str(eid)]["vc"]} for eid in chosen.edge_ids],
             **metrics, "alerts_avoided": len(avoided), "compute_ms": compute_ms, "comparison": comparison,
+            "fatal_crashes_nearby": len(near),
         }

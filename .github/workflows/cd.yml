@@ -1,14 +1,18 @@
-# Entrega continua: main -> staging automático -> producción con aprobación manual
+# Entrega continua (despliegue gratuito): main -> imagen -> migraciones en Supabase -> API en Render
+# -> CDN en Cloudflare Workers -> prueba de humo k6 contra la URL pública.
+# Se activa cuando el entorno existe: variable del repositorio DEPLOY_ENABLED=true.
 name: CD
 on:
-  push: {branches: [main]}
+  workflow_run: {workflows: [CI], types: [completed], branches: [main]}   # solo si CI pasó
   workflow_dispatch:
-permissions: {contents: read, packages: write, id-token: write}
+permissions: {contents: read, packages: write}
+concurrency: {group: cd-produccion, cancel-in-progress: false}
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/ayaruta-api
 
 jobs:
   publicar-imagen:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs: {tag: "${{ steps.meta.outputs.tag }}"}
     steps:
@@ -26,49 +30,66 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  staging:
+  migrar-bd:
     needs: publicar-imagen
-    # Se activa cuando el entorno de despliegue existe (variable del repositorio DEPLOY_ENABLED=true)
     if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: {name: staging, url: "https://staging-api.ayaruta.pe/docs"}
+    environment: {name: production}
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-kubectl@v4
-      - run: echo "${{ secrets.KUBECONFIG_STAGING }}" | base64 -d > $HOME/kubeconfig
-      - name: Desplegar
-        env: {KUBECONFIG: /home/runner/kubeconfig}
+      - run: sudo apt-get install -y postgresql-client
+      - name: Migraciones versionadas en Supabase
+        run: bash database/scripts/migrar.sh
+        env: {DATABASE_URL: "${{ secrets.SUPABASE_DB_URL }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt}
+      - name: Carga inicial (idempotente) de la red vial del AMA
+        working-directory: backend
+        run: pip install -r requirements.txt && python -m app.infrastructure.seed
+        env:
+          AYARUTA_DATABASE_URL: "${{ secrets.AYARUTA_DATABASE_URL }}"
+          AYARUTA_DB_TRANSACTION_POOLER: "true"
+          AYARUTA_SEED_NETWORK: ama
+          AYARUTA_OPERATOR_PASSWORD: "${{ secrets.AYARUTA_OPERATOR_PASSWORD }}"
+
+  desplegar-api:
+    needs: migrar-bd
+    runs-on: ubuntu-latest
+    environment: {name: production, url: "${{ vars.PUBLIC_API_URL }}/docs"}
+    steps:
+      - name: Disparar el despliegue en Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+      - name: Esperar a que la API esté lista
         run: |
-          cd infra/k8s/overlays/staging
-          kustomize edit set image ghcr.io/edjrey22/ayaruta-api=${IMAGE}:${{ needs.publicar-imagen.outputs.tag }}
-          kubectl apply -k .
-          kubectl -n ayaruta-staging rollout status deploy/ayaruta-api --timeout=180s
+          sleep 60
+          for i in $(seq 1 40); do
+            curl -fsS "${{ vars.RENDER_API_URL }}/health/ready" && exit 0
+            sleep 15
+          done
+          exit 1
+
+  desplegar-cdn:
+    needs: desplegar-api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: infra/cloudflare-worker
+          command: deploy --var ORIGIN:${{ vars.RENDER_API_URL }}
+
+  humo:
+    needs: desplegar-cdn
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: El CDN sirve el mapa de calor desde caché
+        run: |
+          curl -fsS -o /dev/null "${{ vars.PUBLIC_API_URL }}/api/v1/heatmap"
+          curl -fsSI "${{ vars.PUBLIC_API_URL }}/api/v1/heatmap" | grep -i "x-cdn-cache"
       - uses: grafana/setup-k6-action@v1
       - name: Prueba de humo post-despliegue
         run: k6 run tests/load/k6/smoke.js
-        env: {BASE_URL: "https://staging-api.ayaruta.pe"}
-
-  produccion:
-    needs: [publicar-imagen, staging]
-    if: vars.DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    environment: {name: production, url: "https://api.ayaruta.pe/docs"}   # requiere aprobación
-    steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-kubectl@v4
-      - run: echo "${{ secrets.KUBECONFIG_PROD }}" | base64 -d > $HOME/kubeconfig
-      - name: Despliegue progresivo (rolling update sin caída)
-        env: {KUBECONFIG: /home/runner/kubeconfig}
-        run: |
-          cd infra/k8s/overlays/production
-          sed -i "s/IMAGE_TAG/${{ needs.publicar-imagen.outputs.tag }}/" kustomization.yaml
-          kubectl apply -k .
-          if ! kubectl -n ayaruta rollout status deploy/ayaruta-api --timeout=300s; then
-            kubectl -n ayaruta rollout undo deploy/ayaruta-api   # reversión automática
-            exit 1
-          fi
-      - name: Purgar caché del CDN para el mapa de calor
-        run: |
-          curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CF_ZONE_ID }}/purge_cache" \
-            -H "Authorization: Bearer ${{ secrets.CF_API_TOKEN }}" -H "Content-Type: application/json" \
-            --data '{"prefixes":["api.ayaruta.pe/api/v1/heatmap","api.ayaruta.pe/api/v1/hotspots"]}'
+        env: {BASE_URL: "${{ vars.PUBLIC_API_URL }}"}

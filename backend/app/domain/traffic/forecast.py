@@ -47,6 +47,46 @@ class SeasonalBlendModel:
 
 
 @dataclass
+class RidgeHorizonModel:
+    """Modelo lineal por horizonte entrenado con LargeST (spec 007).
+
+    ŷ(t+h)/escala = b·[1, y(t), y(t−15), y(t−30), y(t−45), P(t+h), P(t)], con y = volumen / escala,
+    escala = media del historial de la arista y P = perfil semanal normalizado (168 franjas).
+    Los coeficientes vienen de `scripts/entrenar_pronostico_largest.py`.
+    """
+
+    coefficients: dict[int, list[float]]
+    weekly_profile: list[float]
+    step_min: int = 15
+    lags: int = 4
+    utc_offset_h: int = -5  # hora local de Ayacucho (America/Lima, sin horario de verano)
+
+    def _slot(self, at: datetime) -> int:
+        local = at + timedelta(hours=self.utc_offset_h)
+        return local.weekday() * 24 + local.hour
+
+    @staticmethod
+    def _value_at(hist: Sequence[tuple[datetime, float]], when: datetime) -> float:
+        prev = [v for t, v in hist if t <= when]
+        return prev[-1] if prev else hist[0][1]
+
+    def predict(self, history: Sequence[tuple[datetime, float]], at: datetime) -> float:
+        if not history:
+            return 0.0
+        hist = sorted(history)
+        scale = sum(v for _, v in hist) / len(hist)
+        if scale <= 0:
+            return 0.0
+        now = hist[-1][0]
+        h_min = max((at - now).total_seconds() / 60, 0)
+        horizon = min((h for h in sorted(self.coefficients) if h >= h_min), default=max(self.coefficients))
+        lags = [self._value_at(hist, now - timedelta(minutes=self.step_min * j)) / scale for j in range(self.lags)]
+        x = [1.0, *lags, self.weekly_profile[self._slot(at)], self.weekly_profile[self._slot(now)]]
+        y = sum(b * xi for b, xi in zip(self.coefficients[horizon], x, strict=True))
+        return max(0.0, y * scale)
+
+
+@dataclass
 class EdgeForecast:
     horizon_min: int
     volume_vph: float
@@ -54,6 +94,17 @@ class EdgeForecast:
     vc: float
     travel_time_s: float
     free_flow_s: float
+
+
+# Reducción de capacidad por lluvia (HCM 2010, cap. 10: lluvia ligera ≈ −8 %, moderada/intensa ≈ −14 %)
+LIGHT_RAIN_MM, LIGHT_RAIN_FACTOR, HEAVY_RAIN_FACTOR = 2.5, 0.92, 0.86
+
+
+def weather_capacity_factor(precip_mm_h: float) -> float:
+    """Factor multiplicativo de capacidad según la precipitación horaria (mm/h)."""
+    if precip_mm_h <= 0.1:
+        return 1.0
+    return LIGHT_RAIN_FACTOR if precip_mm_h < LIGHT_RAIN_MM else HEAVY_RAIN_FACTOR
 
 
 def effective_capacity(capacity: float, severity: float) -> float:
@@ -73,10 +124,12 @@ def forecast_edge(
     horizons: Sequence[int] = HORIZONS_MIN,
     alpha: float = 0.15,
     beta: float = 4.0,
+    capacity_factor: float = 1.0,
 ) -> list[EdgeForecast]:
+    """Pronóstico por horizonte. `capacity_factor` < 1 modela la lluvia u otras condiciones adversas."""
     m = model or SeasonalBlendModel()
     t0 = free_flow_time_s(length_m, free_speed_kmh)
-    cap = effective_capacity(capacity_vph, severity)
+    cap = effective_capacity(capacity_vph, severity) * capacity_factor
     out = []
     for h in horizons:
         vol = m.predict(history, now + timedelta(minutes=h))

@@ -10,7 +10,9 @@ from datetime import datetime
 
 import httpx
 
+from app.domain.semantic.classifier import TextIncidentClassifier
 from app.domain.semantic.extraction import BASE_SEVERITY, AlertExtractor, ParsedAlert, RuleBasedExtractor
+from app.domain.semantic.hybrid import HybridExtractor
 
 
 class OllamaExtractor:
@@ -48,8 +50,13 @@ class OllamaExtractor:
             return base
 
 
-def build_extractor(ollama_url: str | None, model: str,
-                    gazetteer: list[str] | None = None) -> AlertExtractor:
-    """Fábrica: elige la estrategia según la configuración (abierto a nuevas estrategias, OCP)."""
-    rules = RuleBasedExtractor(gazetteer)
-    return OllamaExtractor(ollama_url, model, rules) if ollama_url else rules
+def build_extractor(ollama_url: str | None, model: str, gazetteer: list[str] | None = None,
+                    classifier: TextIncidentClassifier | None = None) -> AlertExtractor:
+    """Fábrica: elige la estrategia según la configuración (abierta a nuevas estrategias, OCP).
+
+    reglas  ->  reglas + clasificador NB (si hay modelo)  ->  LLM local con respaldo en lo anterior.
+    """
+    base: AlertExtractor = RuleBasedExtractor(gazetteer)
+    if classifier is not None:
+        base = HybridExtractor(base, classifier)
+    return OllamaExtractor(ollama_url, model, base) if ollama_url else base

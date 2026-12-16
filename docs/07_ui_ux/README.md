@@ -40,7 +40,7 @@ perfil. `mockups/00_panel_pantallas.png` las reúne en una lámina.
 objetivos de 48 dp, contraste AA del texto sobre fondo, la congestión nunca depende solo del color
 (leyenda con extremos rotulados y textos de nivel).
 
-## Navegación guiada en 3D (spec 007)
+## Navegación guiada en 3D (spec 010)
 Al elegir una ruta, la app pasa a una vista 3D con los edificios reales de OpenStreetMap y guía al
 conductor maniobra por maniobra (`mobile/src/navigation3d/`). Láminas en `mockups/navegacion_3d/`:
 `propuesta_visual.png` (dirección aprobada por el autor: tema automático día/noche) y los renders del

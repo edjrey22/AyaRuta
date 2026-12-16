@@ -1,0 +1,8 @@
+# CDN de AyaRuta en el borde de Cloudflare (plan gratuito de Workers).
+# Publica en https://ayaruta-api.<subdominio>.workers.dev y reenvía al origen en Render.
+name = "ayaruta-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGIN = "https://ayaruta-api.onrender.com"

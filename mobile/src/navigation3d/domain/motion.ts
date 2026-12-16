@@ -1,6 +1,6 @@
 import type { LngLat } from './geo';
 
-/** Duraciones de la spec 007 («Reglas de movimiento»), en milisegundos. */
+/** Duraciones de la spec 010 («Reglas de movimiento»), en milisegundos. */
 export const MOTION = {
   routeDraw: 900,
   startNavigation: 1200,

@@ -4,7 +4,7 @@ import { font, radius, space, touch, type } from '../../theme/tokens';
 import type { Notice } from '../domain/navState';
 import type { MapPalette } from '../domain/theme';
 
-/** Un único aviso contextual (spec 007, regla 3). */
+/** Un único aviso contextual (spec 010, regla 3). */
 export function NavNotice({ notice, palette, onReroute, rerouting }: {
   notice: Notice; palette: MapPalette; onReroute: () => void; rerouting: boolean;
 }) {

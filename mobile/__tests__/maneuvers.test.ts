@@ -1,4 +1,4 @@
-// Spec 007 · T2: maniobras a partir de path + edges del contrato.
+// Spec 010 · T2: maniobras a partir de path + edges del contrato.
 import type { Route } from '../src/api/types';
 import { buildPolyline } from '../src/navigation3d/domain/geo';
 import { buildManeuvers, maneuverText, thenText } from '../src/navigation3d/domain/maneuvers';

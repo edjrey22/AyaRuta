@@ -1,4 +1,4 @@
-// Spec 007 · T3: reductor de navegación (progreso, ETA, fuera de ruta, llegada) y cámara.
+// Spec 010 · T3: reductor de navegación (progreso, ETA, fuera de ruta, llegada) y cámara.
 import { pointAt } from '../src/navigation3d/domain/geo';
 import { followCamera } from '../src/navigation3d/domain/motion';
 import {

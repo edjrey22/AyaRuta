@@ -17,6 +17,7 @@ from app.application.use_cases import favorites as uc_fav
 from app.application.use_cases import forecast as uc_forecast
 from app.application.use_cases import heatmap as uc_heatmap
 from app.application.use_cases import ingestion as uc_ingest
+from app.application.use_cases import risk as uc_risk
 from app.application.use_cases import routing as uc_routing
 from app.bootstrap import Container
 from app.domain.entities import Role, User
@@ -76,12 +77,13 @@ def delete_favorite(db: Session = Depends(get_db)) -> uc_fav.DeleteFavorite:
 def edge_states(c: Container = Depends(container), db: Session = Depends(get_db)) -> EdgeStateService:
     return EdgeStateService(repo.SqlRoadNetworkRepository(db), repo.SqlObservationRepository(db),
                             repo.SqlAlertRepository(db), c.cache, c.clock, c.params,
-                            ttl_s=c.settings.cache_ttl_forecast_s)
+                            ttl_s=c.settings.cache_ttl_forecast_s, model=c.volume_model, weather=c.weather)
 
 
 def plan_route(c: Container = Depends(container), db: Session = Depends(get_db),
                es: EdgeStateService = Depends(edge_states)) -> uc_routing.PlanRoute:
-    return uc_routing.PlanRoute(repo.SqlRoadNetworkRepository(db), es, repo.SqlTripLogRepository(db), c.params)
+    return uc_routing.PlanRoute(repo.SqlRoadNetworkRepository(db), es, repo.SqlTripLogRepository(db), c.params,
+                                c.crashes)
 
 
 def build_heatmap(c: Container = Depends(container), db: Session = Depends(get_db),
@@ -110,11 +112,15 @@ def ingest_observations(c: Container = Depends(container),
                                         c.cache)
 
 
+def road_risk(c: Container = Depends(container)) -> uc_risk.GetRoadRisk:
+    return uc_risk.GetRoadRisk(c.crashes)
+
+
 # ---------- avisos ----------
 def report_alert(c: Container = Depends(container), db: Session = Depends(get_db)) -> uc_alerts.ReportAlert:
     network = repo.SqlRoadNetworkRepository(db)
     gazetteer = network.street_names() or None
-    extractor = build_extractor(c.settings.ollama_url, c.settings.ollama_model, gazetteer)
+    extractor = build_extractor(c.settings.ollama_url, c.settings.ollama_model, gazetteer, c.classifier)
     return uc_alerts.ReportAlert(repo.SqlAlertRepository(db), network, extractor, c.cache, c.clock)
 
 

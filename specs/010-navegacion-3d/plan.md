@@ -1,4 +1,4 @@
-# 007 · Plan técnico
+# 010 · Plan técnico
 
 ## Decisiones
 1. **Motor 3D: MapLibre GL JS dentro de `react-native-webview`.** Funciona en Expo Go y en compilaciones

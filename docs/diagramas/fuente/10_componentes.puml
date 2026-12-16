@@ -1,6 +1,6 @@
 @startuml componentes
 !include _estilo.iuml
-title Diagrama de componentes · Arquitectura de bajo nivel
+title Diagrama de componentes · Arquitectura limpia del backend
 package "App móvil (Expo / React Native)" {
   [Pantallas] --> [Hooks react-query]
   [Hooks react-query] --> [ApiClient]
@@ -8,21 +8,55 @@ package "App móvil (Expo / React Native)" {
   [AuthContext] --> [SecureStore]
 }
 package "API (FastAPI)" {
-  [Routers v1] --> [Dependencias / JWT]
-  [Routers v1] --> [TrafficService]
-  [Routers v1] --> [Extractor semántico]
-  [TrafficService] --> [Ruteo A*]
-  [TrafficService] --> [BPR + HCM]
-  [TrafficService] --> [Pronóstico]
-  [TrafficService] --> [Espacial H3 / Gi* / DBSCAN]
-  [TrafficService] --> [Cache]
-  [Routers v1] --> [ORM SQLAlchemy]
-  [Middleware: límite de tasa, métricas, GZip] --> [Routers v1]
+  package "presentation/http" {
+    [Middleware\nlímite de tasa · métricas · GZip] --> [Routers]
+    [Routers] --> [deps.py\n(inyección)]
+  }
+  package "application" {
+    [Casos de uso] --> [Puertos]
+    [Casos de uso] --> [EdgeStateService]
+  }
+  package "domain" {
+    [Entidades y reglas]
+    [Ruteo A*] 
+    [BPR + HCM]
+    [Pronóstico ridge (LargeST)]
+    [Espacial H3 · Gi* · DBSCAN]
+    [IA semántica\nreglas + Naive Bayes]
+    [Riesgo vial]
+  }
+  package "infrastructure" {
+    [Repositorios SQLAlchemy]
+    [Caché Redis]
+    [bcrypt · JWT]
+    [Clima Open-Meteo]
+    [Ollama (opcional)]
+    [Modelos entrenados\nred OSM · ONSV]
+  }
+  [bootstrap.Container] ..> [deps.py\n(inyección)] : provee adaptadores
 }
-[ApiClient] --> [Middleware: límite de tasa, métricas, GZip] : HTTPS/JSON
+[deps.py\n(inyección)] --> [Casos de uso]
+[Casos de uso] --> [Entidades y reglas]
+[Casos de uso] --> [Ruteo A*]
+[EdgeStateService] --> [Pronóstico ridge (LargeST)]
+[EdgeStateService] --> [BPR + HCM]
+[Casos de uso] --> [Espacial H3 · Gi* · DBSCAN]
+[Casos de uso] --> [IA semántica\nreglas + Naive Bayes]
+[Casos de uso] --> [Riesgo vial]
+[Repositorios SQLAlchemy] ..|> [Puertos]
+[Caché Redis] ..|> [Puertos]
+[bcrypt · JWT] ..|> [Puertos]
+[Clima Open-Meteo] ..|> [Puertos]
+[ApiClient] --> [Middleware\nlímite de tasa · métricas · GZip] : HTTPS/JSON
 database "PostgreSQL" as PG
 database "Redis" as RD
-[ORM SQLAlchemy] --> PG
-[Cache] --> RD
-[Extractor semántico] ..> [Ollama] : HTTP opcional
+cloud "Open-Meteo" as OM
+[Repositorios SQLAlchemy] --> PG
+[Caché Redis] --> RD
+[Clima Open-Meteo] --> OM
+note bottom of [Entidades y reglas]
+  Regla de dependencia: domain no importa
+  application ni infrastructure (verificada
+  en tests/unit/test_arquitectura.py)
+end note
 @enduml

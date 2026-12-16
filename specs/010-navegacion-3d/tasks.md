@@ -1,4 +1,4 @@
-# 007 · Tareas
+# 010 · Tareas
 - [x] T1 Geometría de la ruta: distancia, rumbo y proyección (`navGeometry.test.ts`)
 - [x] T2 Maniobras a partir de `path` y `edges` del contrato (`maneuvers.test.ts`)
 - [x] T3 Reductor de navegación: progreso, ETA restante, fuera de ruta y llegada (`navState.test.ts`)

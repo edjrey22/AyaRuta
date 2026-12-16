@@ -11,7 +11,7 @@ export interface Maneuver {
   street: string;
 }
 
-/** Umbrales de giro en grados (spec 007). */
+/** Umbrales de giro en grados (spec 010). */
 export const TURN_MIN = 30;
 export const TURN_SHARP = 60;
 /** Tramos más cortos que esto no definen rumbo (nodos casi superpuestos). */

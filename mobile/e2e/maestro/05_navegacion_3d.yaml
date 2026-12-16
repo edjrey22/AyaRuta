@@ -1,4 +1,4 @@
-# E2E (Maestro): elegir una ruta, verla en 3D y seguirla hasta llegar (spec 007).
+# E2E (Maestro): elegir una ruta, verla en 3D y seguirla hasta llegar (spec 010).
 # Requiere la app compilada con el perfil `eas build --profile e2e` (EXPO_PUBLIC_NAV_SIMULATION=1): la posición avanza sola sobre la ruta,
 # porque los emuladores no reciben un GPS reproducible.
 appId: pe.ayaruta.app

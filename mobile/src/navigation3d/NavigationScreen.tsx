@@ -28,7 +28,7 @@ export interface NavigationScreenProps {
 /** Altura reservada a la hoja inferior para encuadrar la ruta completa por encima. */
 const PREVIEW_SHEET = 260;
 
-/** Pantalla de navegación 3D (spec 007): vista previa → guía maniobra por maniobra → llegada. */
+/** Pantalla de navegación 3D (spec 010): vista previa → guía maniobra por maniobra → llegada. */
 export function NavigationScreen({
   route, onExit, simulate = NAV_SIMULATION, simulationSpeed = NAV_SIMULATION_SPEED, now = () => new Date(),
   initialTheme = 'auto',

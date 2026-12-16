@@ -5,12 +5,13 @@ on:
   workflow_dispatch:
 jobs:
   carga:
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
       - run: k6 run --summary-export=load.json tests/load/k6/load.js
-        env: {BASE_URL: "https://staging-api.ayaruta.pe", VUS: "100"}
+        env: {BASE_URL: "${{ vars.PUBLIC_API_URL }}", VUS: "100"}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: k6-load, path: load.json}

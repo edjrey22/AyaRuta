@@ -1,4 +1,4 @@
-// Spec 007 · T5: estilo MapLibre propio y página del WebView.
+// Spec 010 · T5: estilo MapLibre propio y página del WebView.
 import { DAY, NIGHT } from '../src/navigation3d/domain/theme';
 import { buildMapHtml } from '../src/navigation3d/map/mapHtml';
 import { buildStyle, DEFAULT_TILES_URL, paletteUpdates, routePaint } from '../src/navigation3d/map/mapStyle';

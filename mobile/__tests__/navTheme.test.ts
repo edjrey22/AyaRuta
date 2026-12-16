@@ -1,4 +1,4 @@
-// Spec 007 · T4: tema automático día/noche y reducir movimiento.
+// Spec 010 · T4: tema automático día/noche y reducir movimiento.
 import { duration, MOTION } from '../src/navigation3d/domain/motion';
 import { DAY, isNight, NIGHT, nextThemeMode, resolvePalette } from '../src/navigation3d/domain/theme';
 

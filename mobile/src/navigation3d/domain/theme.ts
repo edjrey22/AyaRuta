@@ -1,4 +1,4 @@
-/** Paletas del mapa 3D (spec 007, plan: «Paletas»). Derivan de los tokens de la app. */
+/** Paletas del mapa 3D (spec 010, plan: «Paletas»). Derivan de los tokens de la app. */
 export interface MapPalette {
   name: 'day' | 'night';
   background: string;

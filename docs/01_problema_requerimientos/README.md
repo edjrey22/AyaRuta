@@ -40,6 +40,13 @@ y recibe los conteos del módulo M1 (YOLO11 + ByteTrack) o de SUMO.
 | RF-10 | Ingerir conteos vehiculares por lotes | Alta | `POST /observations` |
 | RF-11 | Consultar indicadores de eficiencia (TT, TTI, % saturado) | Media | `GET /stats` · Perfil |
 | RF-12 | Gestionar lugares favoritos | Baja | `/favorites` |
+| RF-13 | Planificar rutas sobre la red vial real de los cinco distritos del AMA (OSM) | Alta | spec 006 · `/routes` |
+| RF-14 | Construir la red desde datos abiertos reproducibles | Media | spec 006 · `scripts/construir_red_ama.py` |
+| RF-15 | Pronosticar con un modelo entrenado con datos reales de tráfico (LargeST) | Alta | spec 007 · `/edges/{id}/forecast` |
+| RF-16 | Ajustar la capacidad de las vías por lluvia (Open-Meteo) | Media | spec 007 |
+| RF-17 | Dejar en revisión los mensajes que no son incidentes viales | Media | spec 008 · `POST /alerts` |
+| RF-18 | Reconocer avisos sin palabras clave exactas (clasificador entrenado) | Media | spec 008 · `POST /alerts` |
+| RF-19 | Mostrar la capa de riesgo con siniestros fatales del ONSV y la exposición de la ruta | Media | spec 009 · `/risk` |
 
 ## Requerimientos no funcionales
 | ID | Atributo | Requerimiento medible | Evidencia |
