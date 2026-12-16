@@ -8,9 +8,16 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ayaruta_readonly') THEN
     CREATE ROLE ayaruta_readonly LOGIN PASSWORD 'cambiar'; -- analítica / réplicas
   END IF;
+END $$;
+
+-- La replicación requiere superusuario: en servicios gestionados (Supabase) se omite con un aviso,
+-- porque el proveedor administra las réplicas.
+DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ayaruta_replicator') THEN
     CREATE ROLE ayaruta_replicator WITH REPLICATION LOGIN PASSWORD 'cambiar';
   END IF;
+EXCEPTION WHEN insufficient_privilege THEN
+  RAISE NOTICE 'Sin privilegio para crear el rol de replicación: lo gestiona el proveedor';
 END $$;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ayaruta_app;

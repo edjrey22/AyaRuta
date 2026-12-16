@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     database_read_url: str | None = None
     db_pool_size: int = 10
     db_max_overflow: int = 20
+    db_transaction_pooler: bool = False  # true con el pooler de Supabase (puerto 6543)
     # Caché distribuida
     redis_url: str | None = None  # p. ej. redis://redis:6379/0 ; None => caché en memoria
     cache_ttl_heatmap_s: int = 60

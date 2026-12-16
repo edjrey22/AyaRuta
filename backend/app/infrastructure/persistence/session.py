@@ -31,12 +31,15 @@ def _make_engine(url: str) -> Engine:
 
         return eng
     # PostgreSQL: pool dimensionado por réplica; PgBouncer multiplexa las conexiones reales.
+    # Con el pooler de Supabase/PgBouncer en modo transacción no se pueden usar sentencias preparadas.
+    connect_args = {"prepare_threshold": None} if s.db_transaction_pooler else {}
     return create_engine(
         url,
         pool_size=s.db_pool_size,
         max_overflow=s.db_max_overflow,
         pool_pre_ping=True,
         pool_recycle=1800,
+        connect_args=connect_args,
     )
 
 
