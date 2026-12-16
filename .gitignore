@@ -17,4 +17,4 @@ terraform.tfvars
 *.p12
 
 # Los datos viven fuera del repositorio, en ../datos/
-data/
+/data/
