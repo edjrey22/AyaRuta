@@ -1,7 +1,7 @@
 # Criterio 16 · Presentación y dominio del tema
 
-- `Presentacion_AyaRuta.pptx`: diapositivas para la sustentación (problema, solución, arquitectura,
-  algoritmos, demo, pruebas, escalabilidad, resultados y conclusiones).
+- `Presentacion_AyaRuta.pptx`: 17 diapositivas para la sustentación (problema, solución, arquitectura limpia,
+  algoritmos, datos reales y modelos, pruebas, escalabilidad, resultados en la red real y conclusiones).
 - `Guion_y_preguntas.md`: guion por diapositiva (≈ 15 min) y respuestas preparadas a preguntas probables del jurado.
 
 ## Demostración en vivo (5 min)
