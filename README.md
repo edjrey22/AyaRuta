@@ -38,6 +38,9 @@ tests/load/  Pruebas de carga k6 y resultados
 docs/        Documentación por criterio, diagramas UML/C4, resultados e informe
 ```
 
+Los conjuntos de datos no están en este repositorio: están en la carpeta hermana `../datos/`
+(`crudos/` tal como se descargaron y `limpios/` ya preparados para Ayacucho; ver `../datos/README.md`).
+
 ## Arranque rápido
 ```bash
 # Todo el backend con un comando

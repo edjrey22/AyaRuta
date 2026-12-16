@@ -16,7 +16,5 @@ terraform.tfvars
 *.p8
 *.p12
 
-# Datos descargados (pesados)
-data/raw/**
-!data/raw/*/
-!data/raw/*/.gitkeep
+# Los datos viven fuera del repositorio, en ../datos/
+data/
