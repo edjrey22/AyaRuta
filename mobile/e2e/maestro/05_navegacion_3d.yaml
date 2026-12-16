@@ -1,0 +1,27 @@
+# E2E (Maestro): elegir una ruta, verla en 3D y seguirla hasta llegar (spec 007).
+# Requiere la app compilada con el perfil `eas build --profile e2e` (EXPO_PUBLIC_NAV_SIMULATION=1): la posición avanza sola sobre la ruta,
+# porque los emuladores no reciben un GPS reproducible.
+appId: pe.ayaruta.app
+---
+- runFlow: 01_registro_login.yaml
+- tapOn: { id: "origin-caceres" }
+- tapOn: { id: "dest-castilla" }
+- extendedWaitUntil:
+    visible: { id: "route-summary" }
+    timeout: 10000
+- tapOn: { id: "start-3d" }
+- assertVisible: { id: "nav-preview" }
+- assertVisible: "Iniciar navegación"
+- takeScreenshot: navegacion_3d_vista_previa
+- tapOn: { id: "theme-toggle" }
+- tapOn: { id: "start-nav" }
+- assertVisible: { id: "maneuver-card" }
+- assertVisible: { id: "trip-bar" }
+- takeScreenshot: navegacion_3d_en_marcha
+- extendedWaitUntil:
+    visible: { id: "nav-arrived" }
+    timeout: 120000
+- assertVisible: "Llegaste"
+- takeScreenshot: navegacion_3d_llegada
+- tapOn: { id: "nav-finish" }
+- assertVisible: { id: "route-summary" }

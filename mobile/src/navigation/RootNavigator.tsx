@@ -5,6 +5,8 @@ import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
 import { AlertsScreen } from '../screens/AlertsScreen';
 import { LoginScreen } from '../screens/LoginScreen';
+import { NavigationScreen } from '../navigation3d/NavigationScreen';
+import type { Route } from '../api/types';
 import { MapScreen } from '../screens/MapScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
@@ -19,7 +21,11 @@ function AppTabs() {
       headerShown: false, tabBarActiveTintColor: colors.route, tabBarInactiveTintColor: colors.inkSoft,
       tabBarLabelStyle: { fontFamily: font.bold, fontSize: 13 }, tabBarStyle: { height: 64, paddingBottom: 8 },
     }}>
-      <Tabs.Screen name="Mapa" component={MapScreen} options={{ tabBarButtonTestID: 'tab-map' }} />
+      <Tabs.Screen name="Mapa" options={{ tabBarButtonTestID: 'tab-map' }}>
+        {({ navigation }) => (
+          <MapScreen onStartNavigation={(route) => navigation.getParent()?.navigate('Navegacion', { route })} />
+        )}
+      </Tabs.Screen>
       <Tabs.Screen name="Avisos" component={AlertsScreen} options={{ tabBarButtonTestID: 'tab-alerts' }} />
       <Tabs.Screen name="Perfil" component={ProfileScreen} options={{ tabBarButtonTestID: 'tab-profile' }} />
     </Tabs.Navigator>
@@ -34,7 +40,14 @@ export function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {token ? (
-        <Stack.Screen name="App" component={AppTabs} />
+        <>
+          <Stack.Screen name="App" component={AppTabs} />
+          <Stack.Screen name="Navegacion" options={{ animation: 'fade', gestureEnabled: false }}>
+            {({ navigation, route }) => (
+              <NavigationScreen route={(route.params as { route: Route }).route} onExit={() => navigation.goBack()} />
+            )}
+          </Stack.Screen>
+        </>
       ) : (
         <>
           <Stack.Screen name="Login">{({ navigation }) => <LoginScreen onRegister={() => navigation.navigate('Registro')} />}</Stack.Screen>

@@ -32,3 +32,7 @@
 | Tamaño de respuesta acotado (`limit`, resolución H3 parametrizable) | API | Menos datos en zonas con mala señal |
 | Distribución por CDN de tiendas + **actualizaciones OTA con EAS Update** | `mobile-release.yml` | Corregir la app sin pasar por la tienda; canales staging/production |
 | Configuración por entorno (`EXPO_PUBLIC_API_URL` en `eas.json`) | `eas.json` | El mismo binario apunta a staging o producción |
+| **Navegación 3D calculada en el teléfono** (maniobras, progreso, ETA restante) | `mobile/src/navigation3d/domain/` | Navegar no genera peticiones; el backend solo se llama al recalcular |
+| Mapa 3D con teselas vectoriales estáticas y motor por URL configurable | `EXPO_PUBLIC_TILES_URL`, `EXPO_PUBLIC_MAPLIBRE_JS` | Se sirven desde CDN con caché larga; el dibujo usa la GPU del teléfono |
+| Estilo propio mínimo (fondo, vías y edificios) y capas actualizadas con `setData` | `navigation3d/map/mapStyle.ts`, `mapHtml.ts` | Menos datos y menos trabajo de GPU; el mapa no se recrea al cambiar de tema |
+| Módulo autocontenido (dominio puro, puente tipado, UI) | `mobile/src/navigation3d/` | Crece sin tocar el resto de la app y el dominio se prueba sin dispositivo |

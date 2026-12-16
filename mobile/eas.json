@@ -3,6 +3,9 @@
   "build": {
     "development": { "developmentClient": true, "distribution": "internal",
       "env": { "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8000" } },
+    "e2e": { "distribution": "internal", "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8000", "EXPO_PUBLIC_NAV_SIMULATION": "1",
+               "EXPO_PUBLIC_NAV_SIMULATION_SPEED": "6" } },
     "staging": { "distribution": "internal", "channel": "staging",
       "env": { "EXPO_PUBLIC_API_URL": "https://staging-api.ayaruta.pe" } },
     "production": { "channel": "production", "autoIncrement": true,

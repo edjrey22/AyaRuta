@@ -37,3 +37,13 @@ it('usa la ubicación GPS como origen', async () => {
   await fireEvent.press(screen.getByTestId('origin-gps'));
   expect(await screen.findByText('¿A dónde vas?')).toBeTruthy();
 });
+
+it('inicia la navegación 3D con la ruta calculada (spec 007)', async () => {
+  const api = { heatmap: jest.fn().mockResolvedValue(heat), route: jest.fn().mockResolvedValue(route) };
+  const onStart = jest.fn();
+  await renderWithProviders(<SafeAreaProvider initialMetrics={metrics}><MapScreen onStartNavigation={onStart} /></SafeAreaProvider>, api);
+  await fireEvent.press(screen.getByTestId('origin-caceres'));
+  await fireEvent.press(screen.getByTestId('dest-castilla'));
+  await fireEvent.press(await screen.findByTestId('start-3d'));
+  expect(onStart).toHaveBeenCalledWith(route);
+});

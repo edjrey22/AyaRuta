@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Polygon, Polyline } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeatmap, useRoute } from '../api/hooks';
-import type { LatLon } from '../api/types';
+import type { LatLon, Route } from '../api/types';
 import { CongestionLegend } from '../components/CongestionLegend';
 import { RouteSummary } from '../components/RouteSummary';
 import { Button, Chip } from '../components/ui';
@@ -13,7 +13,7 @@ import { colors, font, radius, space, type } from '../theme/tokens';
 import { heatColor } from '../utils/congestion';
 
 /** Pantalla principal: mapa de calor + planificación de ruta en una sola vista. */
-export function MapScreen() {
+export function MapScreen({ onStartNavigation }: { onStartNavigation?: (route: Route) => void } = {}) {
   const insets = useSafeAreaInsets();
   const heat = useHeatmap();
   const [origin, setOrigin] = useState<LatLon | null>(null);
@@ -54,6 +54,10 @@ export function MapScreen() {
         {dyn.data ? (
           <>
             <RouteSummary route={dyn.data} />
+            {onStartNavigation && (
+              <Button testID="start-3d" label="Iniciar navegación 3D" style={s.start}
+                onPress={() => onStartNavigation(dyn.data!)} />
+            )}
             <View style={s.actions}>
               <Button testID="toggle-usual" variant="ghost" style={s.flex}
                 label={showUsual ? 'Ocultar ruta habitual' : 'Comparar con ruta habitual'}
@@ -94,7 +98,8 @@ const s = StyleSheet.create({
   chips: { marginBottom: space.s },
   hint: { fontFamily: font.regular, fontSize: type.body, color: colors.inkSoft },
   err: { fontFamily: font.regular, fontSize: type.body, color: colors.danger, marginTop: space.s },
-  actions: { flexDirection: 'row', marginTop: space.l },
+  actions: { flexDirection: 'row', marginTop: space.m },
+  start: { marginTop: space.l },
   flex: { flex: 1, marginRight: space.s },
   flexSmall: { paddingHorizontal: space.l },
 });
