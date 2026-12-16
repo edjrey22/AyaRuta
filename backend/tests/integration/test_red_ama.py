@@ -1,0 +1,42 @@
+"""Spec 006: la red real del AMA se carga y permite rutas reales."""
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.config import get_settings
+from app.db.base import Base
+from app.db.session import get_engine, reset_engines, session_factory
+from app.seed.red_ama import seed_ama
+from app.services.traffic import clear_graph_cache
+
+pytestmark = pytest.mark.integration
+
+PLAZA = {"origin_lat": -13.16314, "origin_lon": -74.22436}
+UNSCH = {"dest_lat": -13.14530, "dest_lon": -74.22180}  # Ciudad Universitaria, Av. Independencia
+
+
+@pytest.fixture(scope="module")
+def ama_client():
+    get_settings.cache_clear()
+    reset_engines()
+    clear_graph_cache()
+    Base.metadata.create_all(get_engine("write"))
+    with session_factory("write")() as db:
+        info = seed_ama(db, hours_back=1)
+    from app.main import create_app
+
+    with TestClient(create_app()) as c:
+        c.info = info
+        yield c
+    Base.metadata.drop_all(get_engine("write"))
+    reset_engines()
+    clear_graph_cache()
+
+
+def test_ama_network_routes_plaza_to_unsch(ama_client):
+    assert ama_client.info["nodes"] > 4000 and ama_client.info["edges"] > 10000
+    r = ama_client.get("/api/v1/routes", params={**PLAZA, **UNSCH, "mode": "dynamic"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert 1500 < body["distance_m"] < 5000  # ≈ 2 km en línea recta
+    assert body["comparison"]["dynamic_eta_s"] <= body["comparison"]["static_eta_s"]
+    assert any(e["name"] for e in body["edges"])  # recorre vías con nombre real

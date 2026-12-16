@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     ollama_url: str | None = None
     ollama_model: str = "qwen2.5:7b"
     seed_on_startup: bool = True
+    # Red vial a cargar en una base vacía: "malla" (7×7 de demostración y pruebas) o "ama" (red real OSM)
+    seed_network: str = "malla"
 
 
 @lru_cache

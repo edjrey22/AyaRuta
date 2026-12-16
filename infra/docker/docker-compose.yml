@@ -19,6 +19,7 @@ services:
       AYARUTA_REDIS_URL: redis://redis:6379/0
       AYARUTA_JWT_SECRET: ${JWT_SECRET:-dev-secret-cambiar}
       AYARUTA_SEED_ON_STARTUP: "true"
+      AYARUTA_SEED_NETWORK: ama
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}

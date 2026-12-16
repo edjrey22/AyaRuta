@@ -29,9 +29,11 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(get_engine("write"))
     if s.seed_on_startup:
         from app.seed.ayacucho import seed
+        from app.seed.red_ama import seed_ama
 
+        loader = seed_ama if s.seed_network == "ama" else seed
         with session_factory("write")() as db:
-            log.info("semilla: %s", seed(db))
+            log.info("semilla: %s", loader(db))
     yield
 
 
