@@ -63,6 +63,7 @@ class RouteOut(BaseModel):
     alerts_avoided: int
     compute_ms: float
     comparison: RouteComparison | None
+    fatal_crashes_nearby: int = 0
 
 
 class HeatCell(BaseModel):
@@ -168,3 +169,33 @@ class StatsOut(BaseModel):
     mean_tti: float
     mean_saturated_pct: float
     mean_compute_ms: float
+
+
+class RiskCell(BaseModel):
+    h3: str
+    crashes: int
+    deaths: int
+    injured: int
+    boundary: list[list[float]]
+
+
+class CrashOut(BaseModel):
+    code: str
+    occurred_at: str
+    kind: str
+    deaths: int
+    injured: int
+    lat: float
+    lon: float
+    district: str
+    cause: str
+
+
+class RiskOut(BaseModel):
+    source: str
+    resolution: int
+    total_crashes: int
+    total_deaths: int
+    by_hour: list[int]
+    cells: list[RiskCell]
+    crashes: list[CrashOut]

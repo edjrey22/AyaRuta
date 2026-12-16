@@ -6,10 +6,11 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from app.application.use_cases.forecast import ForecastEdge
 from app.application.use_cases.heatmap import BuildHeatmap, FindHotspots
 from app.application.use_cases.ingestion import GetTripStats
+from app.application.use_cases.risk import GetRoadRisk
 from app.application.use_cases.routing import PlanRoute, RouteQuery
 from app.domain.entities import RouteMode, User
 from app.presentation.http import deps
-from app.presentation.http.schemas import ForecastOut, HeatmapOut, HotspotsOut, RouteOut, StatsOut
+from app.presentation.http.schemas import ForecastOut, HeatmapOut, HotspotsOut, RiskOut, RouteOut, StatsOut
 
 router = APIRouter(tags=["tráfico"])
 
@@ -63,3 +64,12 @@ def get_forecast(edge_id: int, uc: ForecastEdge = Depends(deps.forecast_edge)):
 @router.get("/stats", response_model=StatsOut, summary="Indicadores de eficiencia (variable dependiente)")
 def stats(mode: RouteMode = Query(RouteMode.DYNAMIC), uc: GetTripStats = Depends(deps.trip_stats)):
     return uc.execute(mode)
+
+
+@router.get("/risk", response_model=RiskOut, summary="Capa de riesgo vial (siniestros fatales del ONSV)")
+def get_risk(request: Request, response: Response, res: int = Query(8, ge=6, le=10),
+             uc: GetRoadRisk = Depends(deps.road_risk)):
+    data = uc.execute(res)
+    if _cdn_headers(response, request, data, 3600, 86400):  # datos históricos: caché larga en el CDN
+        return Response(status_code=304, headers=dict(response.headers))
+    return data

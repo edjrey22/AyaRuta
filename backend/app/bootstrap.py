@@ -11,6 +11,7 @@ from typing import Any
 from app.domain.traffic.parameters import TrafficParameters
 from app.infrastructure.cache import Cache
 from app.infrastructure.config import Settings
+from app.infrastructure.crashes import JsonCrashRepository
 from app.infrastructure.forecasting import build_weather, load_volume_model
 from app.infrastructure.security import BcryptPasswordHasher, JwtTokenService, SystemClock
 from app.infrastructure.semantic.classifier_loader import load_classifier
@@ -27,6 +28,7 @@ class Container:
     volume_model: Any
     weather: Any
     classifier: Any
+    crashes: JsonCrashRepository
 
     @classmethod
     def build(cls, s: Settings) -> Container:
@@ -42,4 +44,5 @@ class Container:
             volume_model=load_volume_model(s.forecast_model),
             weather=build_weather(s.weather_source),
             classifier=load_classifier() if s.semantic_classifier else None,
+            crashes=JsonCrashRepository(),
         )

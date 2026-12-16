@@ -40,3 +40,17 @@ def test_ama_network_routes_plaza_to_unsch(ama_client):
     assert 1500 < body["distance_m"] < 5000  # ≈ 2 km en línea recta
     assert body["comparison"]["dynamic_eta_s"] <= body["comparison"]["static_eta_s"]
     assert any(e["name"] for e in body["edges"])  # recorre vías con nombre real
+
+
+def test_risk_endpoint_real_onsv_data(ama_client):
+    r = ama_client.get("/api/v1/risk")
+    assert r.status_code == 200 and "max-age=3600" in r.headers["cache-control"]
+    body = r.json()
+    assert body["total_crashes"] == 42 and len(body["by_hour"]) == 24 and sum(body["by_hour"]) == 42
+    assert sum(c["crashes"] for c in body["cells"]) == 42
+    assert ama_client.get("/api/v1/risk", headers={"If-None-Match": r.headers["etag"]}).status_code == 304
+
+
+def test_route_reports_fatal_crashes_nearby(ama_client):
+    r = ama_client.get("/api/v1/routes", params={**PLAZA, **UNSCH}).json()
+    assert isinstance(r["fatal_crashes_nearby"], int) and r["fatal_crashes_nearby"] >= 0

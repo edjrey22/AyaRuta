@@ -17,6 +17,7 @@ from app.application.use_cases import favorites as uc_fav
 from app.application.use_cases import forecast as uc_forecast
 from app.application.use_cases import heatmap as uc_heatmap
 from app.application.use_cases import ingestion as uc_ingest
+from app.application.use_cases import risk as uc_risk
 from app.application.use_cases import routing as uc_routing
 from app.bootstrap import Container
 from app.domain.entities import Role, User
@@ -81,7 +82,8 @@ def edge_states(c: Container = Depends(container), db: Session = Depends(get_db)
 
 def plan_route(c: Container = Depends(container), db: Session = Depends(get_db),
                es: EdgeStateService = Depends(edge_states)) -> uc_routing.PlanRoute:
-    return uc_routing.PlanRoute(repo.SqlRoadNetworkRepository(db), es, repo.SqlTripLogRepository(db), c.params)
+    return uc_routing.PlanRoute(repo.SqlRoadNetworkRepository(db), es, repo.SqlTripLogRepository(db), c.params,
+                                c.crashes)
 
 
 def build_heatmap(c: Container = Depends(container), db: Session = Depends(get_db),
@@ -108,6 +110,10 @@ def ingest_observations(c: Container = Depends(container),
                         db: Session = Depends(get_db)) -> uc_ingest.IngestObservations:
     return uc_ingest.IngestObservations(repo.SqlRoadNetworkRepository(db), repo.SqlObservationRepository(db),
                                         c.cache)
+
+
+def road_risk(c: Container = Depends(container)) -> uc_risk.GetRoadRisk:
+    return uc_risk.GetRoadRisk(c.crashes)
 
 
 # ---------- avisos ----------

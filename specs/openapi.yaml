@@ -74,6 +74,7 @@ components:
             saving_pct: {type: number}
             static_saturated_pct: {type: number}
             dynamic_saturated_pct: {type: number}
+        fatal_crashes_nearby: {type: integer, description: Siniestros fatales del ONSV a menos de 100 m de la ruta}
     HeatCell:
       type: object
       properties:
@@ -156,6 +157,39 @@ components:
       type: object
       required: [label, lat, lon]
       properties: {id: {type: integer}, label: {type: string}, lat: {type: number}, lon: {type: number}}
+    Risk:
+      type: object
+      required: [total_crashes, cells, crashes]
+      properties:
+        source: {type: string}
+        resolution: {type: integer}
+        total_crashes: {type: integer}
+        total_deaths: {type: integer}
+        by_hour: {type: array, items: {type: integer}, minItems: 24, maxItems: 24}
+        cells:
+          type: array
+          items:
+            type: object
+            properties:
+              h3: {type: string}
+              crashes: {type: integer}
+              deaths: {type: integer}
+              injured: {type: integer}
+              boundary: {type: array, items: {type: array, items: {type: number}}}
+        crashes:
+          type: array
+          items:
+            type: object
+            properties:
+              code: {type: string}
+              occurred_at: {type: string}
+              kind: {type: string}
+              deaths: {type: integer}
+              injured: {type: integer}
+              lat: {type: number}
+              lon: {type: number}
+              district: {type: string}
+              cause: {type: string}
     Stats:
       type: object
       properties:
@@ -245,6 +279,15 @@ paths:
         - {name: mode, in: query, schema: {type: string, enum: [dynamic, static]}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Stats'}}}}
+  /api/v1/risk:
+    get:
+      tags: [tráfico]
+      summary: "RF-19: Capa de riesgo vial con siniestros fatales del ONSV (cacheable en CDN)"
+      parameters:
+        - {name: res, in: query, schema: {type: integer, minimum: 6, maximum: 10, default: 8}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Risk'}}}}
+        '304': {description: No modificado (If-None-Match)}
   /api/v1/alerts:
     get:
       tags: [alertas (IA semántica)]

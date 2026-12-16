@@ -13,6 +13,7 @@ from typing import Any, Protocol
 from app.domain.entities import Alert, AlertStatus, Favorite, Observation, RouteMode, TripRecord, TripStats, User
 from app.domain.semantic.extraction import AlertExtractor  # noqa: F401  (re-exportado como puerto)
 from app.domain.traffic.forecast import VolumeModel  # noqa: F401  (re-exportado como puerto)
+from app.domain.traffic.risk import Crash
 from app.domain.traffic.routing import RoadGraph
 
 # ---------- persistencia ----------
@@ -53,6 +54,10 @@ class ObservationRepository(Protocol):
 class TripLogRepository(Protocol):
     def add(self, trip: TripRecord) -> None: ...
     def stats(self, mode: RouteMode) -> TripStats: ...
+
+
+class CrashRepository(Protocol):
+    def all(self) -> list[Crash]: ...
 
 
 # ---------- servicios técnicos ----------
