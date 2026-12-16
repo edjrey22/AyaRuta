@@ -41,7 +41,7 @@ jobs:
       - name: Migraciones versionadas en Supabase
         run: bash database/scripts/migrar.sh
         env: {DATABASE_URL: "${{ secrets.SUPABASE_DB_URL }}"}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt}
       - name: Carga inicial (idempotente) de la red vial del AMA
         working-directory: backend
