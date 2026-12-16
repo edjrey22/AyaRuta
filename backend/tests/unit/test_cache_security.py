@@ -1,8 +1,8 @@
 import fakeredis
 import pytest
 
-from app.core.security import create_access_token, decode_token, hash_password, verify_password
-from app.services.cache import Cache, MemoryBackend
+from app.infrastructure.cache import Cache, MemoryBackend
+from app.infrastructure.security import BcryptPasswordHasher, JwtTokenService
 
 pytestmark = pytest.mark.unit
 
@@ -30,7 +30,7 @@ def test_invalidation_by_version(cache):
 
 
 def test_memory_ttl_expires(monkeypatch):
-    import app.services.cache as mod
+    import app.infrastructure.cache as mod
     b = MemoryBackend()
     t = [1000.0]
     monkeypatch.setattr(mod.time, "time", lambda: t[0])
@@ -54,12 +54,16 @@ def test_cache_degrades_gracefully_when_backend_fails():
 
 
 def test_password_hashing():
-    h = hash_password("Secreta#123")
-    assert verify_password("Secreta#123", h) and not verify_password("otra", h)
+    hasher = BcryptPasswordHasher()
+    h = hasher.hash("Secreta#123")
+    assert hasher.verify("Secreta#123", h) and not hasher.verify("otra", h)
+    assert not hasher.verify("x", "no-es-un-hash")
 
 
 def test_jwt_roundtrip_and_tampering():
-    tok = create_access_token("7")
-    assert decode_token(tok) == "7"
-    assert decode_token(tok[:-2] + "xx") is None
-    assert decode_token(create_access_token("7", expires_minutes=-1)) is None
+    jwt = JwtTokenService("secreto-de-prueba")
+    tok = jwt.issue("7")
+    assert jwt.subject_of(tok) == "7"
+    assert jwt.subject_of(tok[:-2] + "xx") is None
+    assert jwt.subject_of(jwt.issue("7", expires_minutes=-1)) is None
+    assert JwtTokenService("otro-secreto").subject_of(tok) is None

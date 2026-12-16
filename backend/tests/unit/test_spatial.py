@@ -1,7 +1,7 @@
 import h3
 import pytest
 
-from app.services.spatial import (
+from app.domain.traffic.spatial import (
     cell_of,
     classify_z,
     clusters_from_labels,

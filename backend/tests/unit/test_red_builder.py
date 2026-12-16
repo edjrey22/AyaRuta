@@ -1,7 +1,7 @@
 """Spec 006: construcción de la red vial real a partir de GeoJSON de OSM."""
 import pytest
 
-from app.seed.red_builder import build_network
+from app.infrastructure.seed.red_builder import build_network
 
 pytestmark = pytest.mark.unit
 

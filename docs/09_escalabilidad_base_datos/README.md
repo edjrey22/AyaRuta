@@ -18,7 +18,7 @@ Metropolitana: ~8,6 millones de filas por día y ~260 millones por mes. Es la ta
 | Índice trigram en nombres de vías | V1 | Búsqueda difusa para georreferenciar avisos |
 | **Vistas materializadas** (`edge_state_latest`, `edge_hourly_profile`) con `REFRESH CONCURRENTLY` cada minuto | V3, `cronjobs.yaml` | Lecturas pesadas precalculadas sin bloquear |
 | **Réplicas de lectura** en streaming (1 primaria + 2 réplicas) | `infra/k8s/base/postgres-cluster.yaml` (CloudNativePG), `docker-compose.yml` | Escalar lecturas horizontalmente |
-| **Separación lectura/escritura** en el código | `app/db/session.py` (`get_db` / `get_read_db`) | `/stats` y analítica van a la réplica |
+| **Separación lectura/escritura** en el código | `app/infrastructure/persistence/session.py` (`get_db` / `get_read_db`) | `/stats` y analítica van a la réplica |
 | **Pool de conexiones PgBouncer** (modo transacción) | Pooler CNPG, `docker-compose.yml` | 2 000 clientes sobre ~50 conexiones reales |
 | Alta disponibilidad con *failover* automático | CloudNativePG | La réplica se promueve si cae la primaria |
 | **Respaldos** continuos (WAL) + diarios, retención 30 días | `ScheduledBackup`, `database/scripts/backup.sh` | Recuperación a un punto en el tiempo |

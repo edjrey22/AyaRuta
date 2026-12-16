@@ -8,11 +8,11 @@ os.environ["AYARUTA_RATE_LIMIT_PER_MINUTE"] = "0"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.config import get_settings  # noqa: E402
-from app.db.base import Base  # noqa: E402
-from app.db.session import get_engine, reset_engines, session_factory  # noqa: E402
-from app.seed.ayacucho import seed  # noqa: E402
-from app.services.traffic import clear_graph_cache  # noqa: E402
+from app.infrastructure.config import get_settings  # noqa: E402
+from app.infrastructure.persistence.base import Base  # noqa: E402
+from app.infrastructure.persistence.repositories import clear_graph_cache  # noqa: E402
+from app.infrastructure.persistence.session import get_engine, reset_engines, session_factory  # noqa: E402
+from app.infrastructure.seed.ayacucho import seed  # noqa: E402
 
 ORIGIN = {"origin_lat": -13.16014, "origin_lon": -74.22742}  # Av. Mariscal Cáceres / Av. Independencia
 DEST = {"dest_lat": -13.16614, "dest_lon": -74.2213}  # Av. Ramón Castilla / Av. Cusco

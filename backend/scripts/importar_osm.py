@@ -16,9 +16,9 @@ def main() -> None:
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
 
-    from app.db.base import Base
-    from app.models import Edge, Node
-    from app.services.spatial import cell_of
+    from app.domain.traffic.spatial import cell_of
+    from app.infrastructure.persistence.base import Base
+    from app.infrastructure.persistence.models import Edge, Node
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)

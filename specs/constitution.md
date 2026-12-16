@@ -14,3 +14,6 @@
    salen del rol de aplicación ni se exponen en analítica.
 7. **Accesible y legible al volante.** Tipografía hiperlegible, objetivos táctiles ≥ 48 dp,
    contraste AA y mensajes en español claro.
+8. **Arquitectura limpia y SOLID.** El dominio no depende de frameworks; los casos de uso dependen de
+   puertos y la infraestructura los implementa (ADR-001). La regla se verifica en
+   `backend/tests/unit/test_arquitectura.py`.

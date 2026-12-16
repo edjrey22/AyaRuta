@@ -20,7 +20,7 @@ Después: proteger `main` (Settings → Branches: exigir CI verde y una revisió
 | `database/seeds/` | Datos de demostración |
 | `database/scripts/migrar.sh` | Aplica migraciones de forma idempotente con tabla `schema_version` |
 | `database/scripts/backup.sh` | Respaldo comprimido |
-| `backend/app/seed/ayacucho.py` | Red vial de demostración y observaciones sintéticas |
+| `backend/app/infrastructure/seed/ayacucho.py` | Red vial de demostración y observaciones sintéticas |
 | `backend/scripts/importar_osm.py` | Importa la red vial real de los 5 distritos desde OpenStreetMap |
 
 ## Buenas prácticas incluidas

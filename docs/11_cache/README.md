@@ -7,7 +7,7 @@ Diagrama: `../diagramas/png/cache.png`. Cuatro niveles, del más cercano al usua
 | N1 · Teléfono | react-query (`mobile/src/api/hooks.ts`) | 30 s (stale), 5 min (gc) | Mapa de calor, rutas, avisos |
 | N2 · Borde | Cloudflare (`cdn.tf`) | `s-maxage=60` + SWR 30 s | `/heatmap`, `/hotspots` |
 | N3 · Balanceador | NGINX `proxy_cache` (`nginx.conf`) | 1 s + `proxy_cache_lock` | Absorbe ráfagas idénticas (evita estampida) |
-| N4 · Aplicación | **Redis** cache-aside (`backend/app/services/cache.py`) | heatmap 60 s, estados de arista 120 s | Estados pronosticados por arista, mapa de calor |
+| N4 · Aplicación | **Redis** cache-aside (`backend/app/infrastructure/cache.py`) | heatmap 60 s, estados de arista 120 s | Estados pronosticados por arista, mapa de calor |
 | L1 en proceso | Grafo vial en memoria (`load_graph`) | hasta reinicio | Nodos y aristas (cambian muy poco) |
 
 ## Diseño del nivel Redis

@@ -15,7 +15,6 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["app"]
-omit = ["app/seed/*"]
 
 [tool.ruff]
 line-length = 120

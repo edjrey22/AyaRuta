@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.services.forecast import (
+from app.domain.traffic.forecast import (
     SeasonalBlendModel,
     effective_capacity,
     exp_smooth,

@@ -2,7 +2,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.services.semantic import OllamaExtractor, RuleBasedExtractor, build_extractor, normalize
+from app.domain.semantic.extraction import RuleBasedExtractor, normalize
+from app.infrastructure.semantic.ollama import OllamaExtractor, build_extractor
 
 pytestmark = pytest.mark.unit
 NOW = datetime(2027, 4, 10, 8, 0, tzinfo=UTC)

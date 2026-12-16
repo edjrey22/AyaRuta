@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from app.services.routing import (
+from app.domain.traffic.routing import (
     GEdge,
     GNode,
     RoadGraph,

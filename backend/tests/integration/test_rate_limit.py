@@ -5,7 +5,7 @@ pytestmark = pytest.mark.integration
 
 
 def test_rate_limit_returns_429(client, monkeypatch):
-    from app.core.config import get_settings
+    from app.infrastructure.config import get_settings
     from app.main import create_app
 
     monkeypatch.setenv("AYARUTA_RATE_LIMIT_PER_MINUTE", "3")

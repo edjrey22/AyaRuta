@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from app.services.bpr import bpr_time_s, free_flow_time_s, hcm_uniform_delay_s, travel_time_index
+from app.domain.traffic.bpr import bpr_time_s, free_flow_time_s, hcm_uniform_delay_s, travel_time_index
 
 pytestmark = pytest.mark.unit
 

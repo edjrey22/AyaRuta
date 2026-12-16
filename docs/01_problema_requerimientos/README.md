@@ -47,7 +47,7 @@ y recibe los conteos del módulo M1 (YOLO11 + ByteTrack) o de SUMO.
 | RNF-01 | Rendimiento | p95 de `/routes` < 800 ms y de `/heatmap` < 300 ms con 100 usuarios | k6 `load.js`: 18,3 ms y 11,2 ms |
 | RNF-02 | Escalabilidad | Escalar de 3 a 20 réplicas sin cambiar código (API sin estado) | `infra/k8s/base/api-hpa.yaml` |
 | RNF-03 | Disponibilidad | 99,5 % mensual; errores 5xx < 1 % | PDB, 3 réplicas, BD con 2 réplicas, alertas Prometheus |
-| RNF-04 | Seguridad | Contraseñas bcrypt, JWT, TLS 1.2+, roles, límite de tasa | `core/security.py`, WAF, `main.py` |
+| RNF-04 | Seguridad | Contraseñas bcrypt, JWT, TLS 1.2+, roles, límite de tasa | `infrastructure/security.py`, WAF, `main.py` |
 | RNF-05 | Usabilidad | Objetivos táctiles ≥ 48 dp, contraste AA, tipografía hiperlegible, español claro | `mobile/src/theme/tokens.ts` |
 | RNF-06 | Mantenibilidad | Cobertura ≥ 85 % backend y ≥ 70 % móvil; lint en CI | 97 % y 95 % |
 | RNF-07 | Portabilidad | Android e iOS desde una base de código | Expo / React Native |
@@ -61,6 +61,6 @@ Ver `specs/` (SDD): HU-01 a HU-12 con criterios de aceptación en Gherkin.
 | Objetivo específico | Módulo | Componente |
 |---|---|---|
 | OE1 Detección y conteo | M1 | Ingesta `/observations` (los conteos llegan del módulo de visión) |
-| OE2 Puntos de saturación crítica | M3 | `services/spatial.py`, `/heatmap`, `/hotspots` |
-| OE3 IA semántica y pronóstico | M4 | `services/semantic.py`, `services/forecast.py` |
-| OE4 Ruteo dinámico | M5 | `services/routing.py`, `services/bpr.py`, `/routes` |
+| OE2 Puntos de saturación crítica | M3 | `domain/traffic/spatial.py`, `/heatmap`, `/hotspots` |
+| OE3 IA semántica y pronóstico | M4 | `domain/semantic/extraction.py`, `domain/traffic/forecast.py` |
+| OE4 Ruteo dinámico | M5 | `domain/traffic/routing.py`, `domain/traffic/bpr.py`, `/routes` |

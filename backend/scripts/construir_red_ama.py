@@ -1,4 +1,4 @@
-"""Genera app/seed/data/red_ama.json.gz desde los datos limpios de OpenStreetMap (spec 006).
+"""Genera app/infrastructure/seed/data/red_ama.json.gz desde los datos limpios de OpenStreetMap (spec 006).
 
 Uso:  python scripts/construir_red_ama.py --datos ../../datos/limpios/osm
 """
@@ -10,9 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.seed.red_builder import build_network  # noqa: E402
+from app.infrastructure.seed.red_builder import build_network  # noqa: E402
 
-SALIDA = Path(__file__).resolve().parents[1] / "app" / "seed" / "data" / "red_ama.json.gz"
+SALIDA = Path(__file__).resolve().parents[1] / "app" / "infrastructure" / "seed" / "data" / "red_ama.json.gz"
 
 
 def main() -> None:

@@ -2,11 +2,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
-from app.db.base import Base
-from app.db.session import get_engine, reset_engines, session_factory
-from app.seed.red_ama import seed_ama
-from app.services.traffic import clear_graph_cache
+from app.infrastructure.config import get_settings
+from app.infrastructure.persistence.base import Base
+from app.infrastructure.persistence.repositories import clear_graph_cache
+from app.infrastructure.persistence.session import get_engine, reset_engines, session_factory
+from app.infrastructure.seed.red_ama import seed_ama
 
 pytestmark = pytest.mark.integration
 

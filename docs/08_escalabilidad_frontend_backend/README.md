@@ -9,7 +9,7 @@
 | Balanceo `least_conn` y reintento en otra réplica | `infra/nginx/nginx.conf` | Reparte carga desigual |
 | Rolling update `maxUnavailable: 0` + PDB `minAvailable: 2` | `api-deployment.yaml`, `api-pdb.yaml` | Despliegues y mantenimientos sin caída |
 | Reparto entre zonas (`topologySpreadConstraints`) | `api-deployment.yaml` | Tolera la caída de una zona |
-| Grafo en memoria por réplica (L1) + Redis (L2) | `services/traffic.py` | El cálculo de ruta tarda ≈ 2 ms |
+| Grafo en memoria por réplica (L1) + Redis (L2) | `infrastructure/persistence/repositories.py` + `application/edge_states.py` | El cálculo de ruta tarda ≈ 2 ms |
 | Límite de tasa por IP (API, NGINX y Cloudflare) | `main.py`, `nginx.conf`, `cdn.tf` | Protege ante abuso y picos |
 | GZip / Brotli | `main.py`, Cloudflare | El mapa de calor viaja comprimido |
 | Sondas `ready`/`live`/`startup` | `api-deployment.yaml` | Solo recibe tráfico un pod listo |

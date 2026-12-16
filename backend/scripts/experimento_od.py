@@ -52,7 +52,7 @@ def main():
     d = [x["tt_dinamico_s"] for x in rows]
     t = stats.ttest_rel(s, d, alternative="greater")
     wil = stats.wilcoxon(s, d, alternative="greater", zero_method="zsplit")
-    sh = stats.shapiro([a_ - b_ for a_, b_ in zip(s, d)])
+    sh = stats.shapiro([a_ - b_ for a_, b_ in zip(s, d, strict=False)])
     summary = {
         "n": len(rows), "media_estatico_s": round(sum(s) / len(s), 1), "media_dinamico_s": round(sum(d) / len(d), 1),
         "reduccion_media_pct": round(100 * (sum(s) - sum(d)) / sum(s), 1),

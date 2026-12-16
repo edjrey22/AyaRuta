@@ -19,7 +19,7 @@ mediante mapas de calor e IA semántica en el Área Metropolitana de Ayacucho, 2
 | 8 | Escalabilidad del frontend y backend | `infra/k8s`, `infra/nginx`, `docs/08_…` |
 | 9 | Escalabilidad de base de datos | `database/`, `infra/k8s/base/postgres-cluster.yaml`, `docs/09_…` |
 | 10 | Dominio / subdominio DNS y CDN | `infra/terraform/cloudflare/`, `docs/10_dns_cdn/` |
-| 11 | Implementación de caché | `backend/app/services/cache.py`, `docs/11_cache/` |
+| 11 | Implementación de caché | `backend/app/infrastructure/cache.py`, `docs/11_cache/` |
 | 12 | CI/CD | `.github/workflows/`, `docs/12_ci_cd/` |
 | 13 | Pruebas de carga k6 | `tests/load/k6/`, `docs/13_pruebas_carga_k6/` |
 | 14 | Código fuente y BD en GitHub | este repositorio, `docs/14_github/` |
@@ -55,7 +55,7 @@ cd mobile && npm ci && EXPO_PUBLIC_API_URL=http://<tu-IP>:8000 npx expo start
 ```
 
 ## Estado verificado (13/12/2026)
-- Backend: 80 pruebas unitarias y de integración pasan, cobertura 97 %; E2E de API contra
+- Backend: 97 pruebas unitarias y de integración pasan, cobertura 98 %; E2E de API contra
   PostgreSQL 16 + Redis 7 reales pasa.
 - App móvil: 39 pruebas pasan, cobertura 95 %; `tsc` sin errores.
 - Migraciones aplicadas en PostgreSQL 16.
