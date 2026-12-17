@@ -36,3 +36,4 @@
 | Mapa 3D con teselas vectoriales estáticas y motor por URL configurable | `EXPO_PUBLIC_TILES_URL`, `EXPO_PUBLIC_MAPLIBRE_JS` | Se sirven desde CDN con caché larga; el dibujo usa la GPU del teléfono |
 | Estilo propio mínimo (fondo, vías y edificios) y capas actualizadas con `setData` | `navigation3d/map/mapStyle.ts`, `mapHtml.ts` | Menos datos y menos trabajo de GPU; el mapa no se recrea al cambiar de tema |
 | Módulo autocontenido (dominio puro, puente tipado, UI) | `mobile/src/navigation3d/` | Crece sin tocar el resto de la app y el dominio se prueba sin dispositivo |
+| Vehículos como datos (SVG en código) y animaciones con el controlador nativo | `mobile/src/vehicles/` | Un vehículo nuevo es una entrada en `VEHICLES`; sin imágenes que descargar y sin trabajo de diseño por cuadro |

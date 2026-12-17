@@ -7,6 +7,7 @@ import { AlertsScreen } from '../screens/AlertsScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { NavigationScreen } from '../navigation3d/NavigationScreen';
 import type { Route } from '../api/types';
+import type { VehicleId } from '../vehicles/vehicles';
 import { MapScreen } from '../screens/MapScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
@@ -23,7 +24,7 @@ function AppTabs() {
     }}>
       <Tabs.Screen name="Mapa" options={{ tabBarButtonTestID: 'tab-map' }}>
         {({ navigation }) => (
-          <MapScreen onStartNavigation={(route) => navigation.getParent()?.navigate('Navegacion', { route })} />
+          <MapScreen onStartNavigation={(route, vehicle) => navigation.getParent()?.navigate('Navegacion', { route, vehicle })} />
         )}
       </Tabs.Screen>
       <Tabs.Screen name="Avisos" component={AlertsScreen} options={{ tabBarButtonTestID: 'tab-alerts' }} />
@@ -44,7 +45,7 @@ export function RootNavigator() {
           <Stack.Screen name="App" component={AppTabs} />
           <Stack.Screen name="Navegacion" options={{ animation: 'fade', gestureEnabled: false }}>
             {({ navigation, route }) => (
-              <NavigationScreen route={(route.params as { route: Route }).route} onExit={() => navigation.goBack()} />
+              <NavigationScreen {...(route.params as { route: Route; vehicle?: VehicleId })} onExit={() => navigation.goBack()} />
             )}
           </Stack.Screen>
         </>

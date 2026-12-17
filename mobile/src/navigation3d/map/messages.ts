@@ -9,6 +9,8 @@ export type MapCommand =
   | { type: 'setRoute'; coords: LngLat[]; drawMs: number; fit: { pitch: number; bearing: number; bottom: number; durationMs: number } }
   | { type: 'setProgress'; done: LngLat[]; rest: LngLat[] }
   | { type: 'setPuck'; at: LngLat; heading: number }
+  /** Mini imagen del vehículo sobre la flecha (spec 011). animate=false con «Reducir movimiento». */
+  | { type: 'setVehicle'; svg: string; label: string; animate: boolean }
   | { type: 'camera'; target: CameraTarget }
   /**
    * Seguimiento continuo: el mapa interpola en cada cuadro desde lo que muestra hasta `along`

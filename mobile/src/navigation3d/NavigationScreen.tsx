@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Route } from '../api/types';
 import { useApi } from '../auth/AuthContext';
@@ -15,6 +15,8 @@ import { nextThemeMode, resolvePalette, type ThemeMode, themeModeLabel } from '.
 import { Map3D, type Map3DHandle } from './map/Map3D';
 import { paletteCommand } from './map/messages';
 import { useTripNavigation } from './useTripNavigation';
+import { VehicleIcon } from '../vehicles/VehicleIcon';
+import { DEFAULT_VEHICLE, type VehicleId, vehicleById, vehicleEta } from '../vehicles/vehicles';
 
 export interface NavigationScreenProps {
   route: Route;
@@ -23,6 +25,8 @@ export interface NavigationScreenProps {
   simulationSpeed?: number;
   now?: () => Date;
   initialTheme?: ThemeMode;
+  /** Vehículo elegido en el mapa (spec 011): mini imagen sobre la flecha y ETA propia. */
+  vehicle?: VehicleId;
 }
 
 /** Altura reservada a la hoja inferior para encuadrar la ruta completa por encima. */
@@ -31,7 +35,7 @@ const PREVIEW_SHEET = 260;
 /** Pantalla de navegación 3D (spec 010): vista previa → guía maniobra por maniobra → llegada. */
 export function NavigationScreen({
   route, onExit, simulate = NAV_SIMULATION, simulationSpeed = NAV_SIMULATION_SPEED, now = () => new Date(),
-  initialTheme = 'auto',
+  initialTheme = 'auto', vehicle = DEFAULT_VEHICLE,
 }: NavigationScreenProps) {
   const insets = useSafeAreaInsets();
   const api = useApi();
@@ -44,6 +48,15 @@ export function NavigationScreen({
   const { trip, state, view, reduceMotion } = nav;
   const palette = resolvePalette(themeMode, now());
   const firstFollow = useRef(true);
+  const veh = vehicleById(vehicle);
+  // Los motorizados comparten la ETA del modelo de tráfico; la bicicleta usa su propia velocidad.
+  const etaS = vehicleEta(veh, route);
+  const etaFactor = route.eta_s > 0 ? etaS / route.eta_s : 1;
+
+  // Mini imagen del vehículo sobre la flecha: aparece con un pequeño salto y luego flota suave.
+  useEffect(() => {
+    if (mapReady) map.current?.send({ type: 'setVehicle', svg: veh.svg, label: veh.label, animate: !reduceMotion });
+  }, [mapReady, veh, reduceMotion]);
 
   // Paleta: se envía como cambio de pintura, sin recargar el mapa.
   useEffect(() => { if (mapReady) map.current?.send(paletteCommand(palette)); }, [mapReady, palette]);
@@ -131,10 +144,17 @@ export function NavigationScreen({
         )}
         {state.phase === 'preview' && (
           <View testID="nav-preview" style={[s.sheet, { backgroundColor: palette.card }]}>
-            <Text style={[s.big, { color: palette.ink }]}>
-              {Math.max(1, Math.round(route.eta_s / 60))} min
-              <Text style={[s.meta, { color: palette.inkSoft }]}>  Llegas {clockAfter(route.eta_s, now())}, {formatDistance(route.distance_m)}</Text>
-            </Text>
+            <View style={s.etaRow}>
+              <PopIn reduceMotion={reduceMotion} testID="nav-vehicle">
+                <View style={s.vehBadge} accessible accessibilityLabel={`En ${veh.label.toLowerCase()}`}>
+                  <VehicleIcon id={veh.id} width={44} />
+                </View>
+              </PopIn>
+              <Text style={[s.big, s.flex, { color: palette.ink }]} testID="nav-eta">
+                {Math.max(1, Math.round(etaS / 60))} min
+                <Text style={[s.meta, { color: palette.inkSoft }]}>  Llegas {clockAfter(etaS, now())}, {formatDistance(route.distance_m)}</Text>
+              </Text>
+            </View>
             {saving && <Text testID="nav-fastest" style={[s.tag, { color: palette.ok }]}>● Camino más rápido ahora</Text>}
             <Pressable testID="start-nav" accessibilityRole="button" accessibilityLabel="Iniciar navegación"
               onPress={nav.start} style={({ pressed }) => [s.primary, { backgroundColor: palette.accent }, pressed && { opacity: 0.85 }]}>
@@ -143,7 +163,7 @@ export function NavigationScreen({
           </View>
         )}
         {state.phase === 'navigating' && (
-          <TripBar remainingS={view.remainingS} remainingM={view.remainingM} now={now()} palette={palette}
+          <TripBar remainingS={view.remainingS * etaFactor} remainingM={view.remainingM} now={now()} palette={palette}
             actionLabel="Salir" actionTestID="nav-exit" onAction={exit} />
         )}
         {state.phase === 'arrived' && (
@@ -161,6 +181,20 @@ export function NavigationScreen({
       </View>
     </View>
   );
+}
+
+/** Entrada con rebote (escala 0,6 → 1). Instantánea con «Reducir movimiento». */
+function PopIn({ children, reduceMotion, testID }: { children: React.ReactNode; reduceMotion: boolean; testID?: string }) {
+  const k = useRef(new Animated.Value(reduceMotion ? 1 : 0.6)).current;
+  const o = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduceMotion) { k.setValue(1); o.setValue(1); return; }
+    Animated.parallel([
+      Animated.spring(k, { toValue: 1, friction: 5, tension: 140, delay: 250, useNativeDriver: true }),
+      Animated.timing(o, { toValue: 1, duration: 200, delay: 250, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+    ]).start();
+  }, [reduceMotion, k, o]);
+  return <Animated.View testID={testID} style={{ opacity: o, transform: [{ scale: k }] }}>{children}</Animated.View>;
 }
 
 function RoundButton({ label, a11y, onPress, palette, testID }: {
@@ -183,6 +217,12 @@ const s = StyleSheet.create({
   sheet: {
     borderRadius: radius.sheet, padding: space.xl,
     shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 10,
+  },
+  etaRow: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
+  vehBadge: {
+    width: 56, height: 44, borderRadius: radius.m, backgroundColor: '#FFFFFF', marginRight: space.m,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(20,33,61,0.12)',
   },
   big: { fontFamily: font.bold, fontSize: type.title + 5 },
   meta: { fontFamily: font.regular, fontSize: type.body },

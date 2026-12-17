@@ -28,6 +28,14 @@ export function buildMapHtml(o: MapHtmlOptions): string {
 html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.background};}
 .maplibregl-ctrl-attrib{font:10px/1.3 sans-serif;opacity:.7}
 .puck{width:46px;height:46px}
+.veh{width:56px;height:50px;pointer-events:none}
+.veh .pill{width:56px;height:40px;border-radius:14px;background:#fff;box-shadow:0 3px 8px rgba(20,33,61,.28);display:flex;align-items:center;justify-content:center;transform-origin:50% 100%}
+.veh .pill svg{width:44px;height:29px}
+.veh .tip{width:0;height:0;margin:-1px auto 0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #fff}
+.veh.pop .pill{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.veh.bob .pill{animation:bob 1.6s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 </style></head><body><div id="map"></div>
 <script src="${js}"></script>
 <script>
@@ -38,7 +46,7 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
   window.onerror=function(msg){ send({type:'error',message:String(msg)}); };
   if(!window.maplibregl){ send({type:'error',message:'No se pudo cargar el mapa 3D (sin conexión)'}); return; }
   var EMPTY={type:'FeatureCollection',features:[]};
-  var color=BOOT.route, pending=[], ready=false, puck=null, drawRaf=0;
+  var color=BOOT.route, pending=[], ready=false, puck=null, badge=null, drawRaf=0;
   var map=new maplibregl.Map({container:'map',style:BOOT.style,center:BOOT.center,zoom:15.5,pitch:0,
     maxPitch:70,attributionControl:{compact:true},antialias:true,fadeDuration:0});
   map.setLight && map.on('style.load',function(){ map.setLight({anchor:'map',position:[1.4,200,35],intensity:.4}); });
@@ -73,6 +81,18 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
     puck=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(BOOT.center).addTo(map);
     return puck;
   }
+  // Mini imagen del vehículo elegido (spec 011): flota sobre la flecha, siempre de frente a la pantalla.
+  function placePuck(p,rot){ ensurePuck().setLngLat(p); if(rot!=null) puck.setRotation(rot); if(badge) badge.setLngLat(p); }
+  function setVehicle(m){
+    if(!badge){ var el=document.createElement('div'); el.className='veh';
+      el.innerHTML='<div class="pill"></div><div class="tip"></div>';
+      badge=new maplibregl.Marker({element:el,anchor:'bottom',offset:[0,-20],rotationAlignment:'viewport',pitchAlignment:'viewport'})
+        .setLngLat(puck?puck.getLngLat():BOOT.center).addTo(map); }
+    var root=badge.getElement(); root.querySelector('.pill').innerHTML=m.svg;
+    root.setAttribute('aria-label',m.label||'');
+    root.className='veh'; void root.offsetWidth; root.className='veh'+(m.animate?' pop':'');
+    if(m.animate) setTimeout(function(){ root.className='veh bob'; },460);
+  }
   // ---- Seguimiento continuo: la flecha, la cámara y el trazo avanzan en cada cuadro ----
   var R=null, F={shown:0,from:0,to:0,t0:0,dur:0,bearing:null,flying:false,raf:0,last:0,cam:null,drawn:-1};
   window.__ayaFollow=F; // inspección en pruebas de suavidad
@@ -94,7 +114,7 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
     var dt=F.last?Math.min(100,now-F.last):16; F.last=now;
     // El rumbo gira de forma suave en las esquinas (suavizado exponencial, ~0,4 s).
     F.bearing=F.bearing==null?target:(F.bearing+turn(F.bearing,target)*Math.min(1,dt/400)+360)%360;
-    ensurePuck().setLngLat(here.p).setRotation(F.bearing);
+    placePuck(here.p,F.bearing);
     var cam=F.cam; map.jumpTo({center:here.p,bearing:F.bearing,pitch:cam.pitch,zoom:cam.zoom,padding:{top:cam.offsetTop||0,bottom:0,left:0,right:0}});
     if(Math.abs(s-F.drawn)>0.5){ F.drawn=s; src('ruta-hecha').setData(line(R.c.slice(0,here.i+1).concat([here.p]))); src('ruta').setData(line([here.p].concat(R.c.slice(here.i+1)))); }
   }
@@ -127,7 +147,7 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
       var b=new maplibregl.LngLatBounds(m.coords[0],m.coords[0]); m.coords.forEach(function(c){b.extend(c);});
       var cam=map.cameraForBounds(b,{padding:{top:90,bottom:m.fit.bottom,left:40,right:40},pitch:m.fit.pitch,bearing:m.fit.bearing||0});
       map.easeTo({center:cam.center,zoom:Math.min(17,cam.zoom+0.4),padding:{top:0,bottom:0,left:0,right:0},pitch:m.fit.pitch,bearing:m.fit.bearing||0,duration:m.fit.durationMs});
-      ensurePuck().setLngLat(m.coords[0]);
+      placePuck(m.coords[0],null);
       if(m.drawMs>0){
         var t0=performance.now();
         (function step(now){ var t=Math.min(1,(now-t0)/m.drawMs); t=1-Math.pow(1-t,3);
@@ -135,7 +155,8 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
       } else map.setPaintProperty('ruta','line-gradient',color.gradient);
     },
     setProgress:function(m){ src('ruta-hecha').setData(line(m.done)); src('ruta').setData(line(m.rest)); },
-    setPuck:function(m){ stopFollow(); ensurePuck().setLngLat(m.at).setRotation(m.heading); },
+    setPuck:function(m){ stopFollow(); placePuck(m.at,m.heading); },
+    setVehicle:function(m){ setVehicle(m); },
     camera:function(m){ var t=m.target; map.easeTo({center:t.center,bearing:t.bearing,pitch:t.pitch,zoom:t.zoom,padding:{top:t.offsetTop||0,bottom:0,left:0,right:0},duration:t.duration,easing:function(x){return x;}}); },
     follow:function(m){ follow(m); },
     arrive:function(m){

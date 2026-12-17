@@ -1,9 +1,13 @@
-# E2E (Maestro): elegir una ruta, verla en 3D y seguirla hasta llegar (spec 010).
+# E2E (Maestro): elegir el vehículo y una ruta, verla en 3D y seguirla hasta llegar (specs 010 y 011).
 # Requiere la app compilada con el perfil `eas build --profile e2e` (EXPO_PUBLIC_NAV_SIMULATION=1): la posición avanza sola sobre la ruta,
 # porque los emuladores no reciben un GPS reproducible.
 appId: pe.ayaruta.app
 ---
 - runFlow: 01_registro_login.yaml
+# Spec 011: elegir el vehículo; su mini imagen acompaña la vista previa y la flecha del mapa.
+- assertVisible: "¿En qué vas?"
+- tapOn: { id: "vehicle-mototaxi" }
+- takeScreenshot: vehiculo_elegido
 - tapOn: { id: "origin-caceres" }
 - tapOn: { id: "dest-castilla" }
 # La vista 3D se abre sola al calcular la ruta (no hay un botón para elegirla).
@@ -11,6 +15,7 @@ appId: pe.ayaruta.app
     visible: { id: "nav-preview" }
     timeout: 10000
 - assertVisible: "Iniciar navegación"
+- assertVisible: { id: "nav-vehicle" }
 - takeScreenshot: navegacion_3d_vista_previa
 - tapOn: { id: "theme-toggle" }
 - tapOn: { id: "start-nav" }

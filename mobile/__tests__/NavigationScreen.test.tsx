@@ -105,3 +105,21 @@ it('muestra el error del mapa cuando no hay conexión', async () => {
   await act(async () => { fireEvent(screen.getByTestId('mapa-3d'), 'message', { nativeEvent: { data: '{"type":"error","message":"Sin conexión para descargar el mapa 3D"}' } }); });
   expect(screen.getByTestId('map-error')).toBeTruthy();
 });
+
+it('muestra la mini imagen del vehículo y la pone sobre la flecha del mapa (spec 011)', async () => {
+  await mount({ vehicle: 'mototaxi' });
+  expect(screen.getByTestId('nav-vehicle')).toBeTruthy();
+  expect(screen.getByTestId('vehicle-icon-mototaxi', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByLabelText('En mototaxi')).toBeTruthy();
+  const v = sent().find((c) => c.type === 'setVehicle');
+  expect(v).toMatchObject({ label: 'Mototaxi', animate: true });
+  expect(v.svg).toContain('<svg');
+  expect(screen.getByText(/2 min/)).toBeTruthy(); // motorizado: ETA del modelo de tráfico
+});
+
+it('en bicicleta calcula la llegada con su propia velocidad (spec 011)', async () => {
+  await mount({ vehicle: 'bicicleta' });
+  // 700 m a 15 km/h = 168 s → 3 min, llega 12:02:48 → 12:03 (redondeo de minutos)
+  expect(screen.getByTestId('nav-eta')).toBeTruthy();
+  expect(screen.getByText(/3 min/)).toBeTruthy();
+});

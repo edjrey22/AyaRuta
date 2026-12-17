@@ -46,7 +46,33 @@ it('abre la vista 3D por defecto al calcular la ruta y permite volver a ella (sp
   await fireEvent.press(screen.getByTestId('dest-castilla'));
   await screen.findByTestId('start-3d');
   expect(onStart).toHaveBeenCalledTimes(1);
-  expect(onStart).toHaveBeenCalledWith(route);
+  expect(onStart).toHaveBeenCalledWith(route, 'auto');
   await fireEvent.press(screen.getByTestId('start-3d'));
   expect(onStart).toHaveBeenCalledTimes(2);
+});
+
+it('elige el tipo de vehículo, lo recuerda y lo lleva a la navegación (spec 011)', async () => {
+  const SecureStore = require('expo-secure-store');
+  const api = { heatmap: jest.fn().mockResolvedValue(heat), route: jest.fn().mockResolvedValue(route) };
+  const onStart = jest.fn();
+  await renderWithProviders(<SafeAreaProvider initialMetrics={metrics}><MapScreen onStartNavigation={onStart} /></SafeAreaProvider>, api);
+  expect(screen.getByText('¿En qué vas?')).toBeTruthy();
+  expect(screen.getByTestId('vehicle-auto').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByTestId('vehicle-icon-mototaxi', { includeHiddenElements: true })).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('vehicle-mototaxi'));
+  expect(screen.getByTestId('vehicle-mototaxi').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByTestId('vehicle-auto').props.accessibilityState).toMatchObject({ selected: false });
+  expect(SecureStore.setItemAsync).toHaveBeenCalledWith('vehiculo', 'mototaxi');
+  await fireEvent.press(screen.getByTestId('origin-caceres'));
+  await fireEvent.press(screen.getByTestId('dest-castilla'));
+  await screen.findByTestId('start-3d');
+  expect(onStart).toHaveBeenLastCalledWith(route, 'mototaxi');
+});
+
+it('al volver a abrir el mapa recuerda el vehículo elegido (spec 011)', async () => {
+  const SecureStore = require('expo-secure-store');
+  await SecureStore.setItemAsync('vehiculo', 'bicicleta');
+  const api = { heatmap: jest.fn().mockResolvedValue(heat), route: jest.fn().mockResolvedValue(route) };
+  await renderWithProviders(<SafeAreaProvider initialMetrics={metrics}><MapScreen /></SafeAreaProvider>, api);
+  expect((await screen.findByTestId('vehicle-bicicleta')).props.accessibilityState).toMatchObject({ selected: true });
 });

@@ -64,3 +64,10 @@ it('interpreta solo los eventos conocidos del mapa', () => {
   expect(parseMapEvent('{"type":"otro"}')).toBeNull();
   expect(parseMapEvent('no es json')).toBeNull();
 });
+
+it('la página del mapa pone la placa del vehículo sobre la flecha, de frente a la pantalla (spec 011)', () => {
+  const html = buildMapHtml({ center: [-74.224, -13.159], palette: DAY, libJs: 'l.js', libCss: 'l.css' });
+  expect(html).toContain('setVehicle:function(m)');
+  expect(html).toContain("pitchAlignment:'viewport'");
+  expect(html).toMatch(/@keyframes bob/); // flote suave, solo si animate=true
+});

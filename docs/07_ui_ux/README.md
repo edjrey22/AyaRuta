@@ -65,6 +65,19 @@ Heurísticas: visibilidad del estado (distancia a la maniobra y lo recorrido), c
 «Recalcular», tema), prevención de errores (aviso «Fuera de ruta» tras dos lecturas para no alarmar por
 ruido del GPS), estética minimalista (solo lo esencial).
 
+## Tipo de vehículo y animaciones (spec 011)
+- **«¿En qué vas?»**: auto, mototaxi, moto, combi o bicicleta, cada uno con su mini imagen plana en los
+  colores del logo (rojo del arco, moldura, ocre, verde del cerro e índigo). La elección se recuerda en el
+  dispositivo y el vehículo acompaña todo el viaje.
+- **Animaciones que responden a la persona**, cortas y con el controlador nativo: el vehículo elegido entra
+  rodando (320 ms); mientras se calcula la ruta, recorre una pista punteada; en la vista previa 3D su placa
+  aparece con un rebote; en el mapa flota sobre la flecha. Nada se anima al abrir una pantalla.
+- **Dato puntual por vehículo**: los motorizados comparten la ETA del modelo de tráfico; la bicicleta usa
+  15 km/h, porque no depende de la congestión.
+- **Accesibilidad**: el selector es un grupo de opciones (`radiogroup`/`radio`) con el nombre del vehículo;
+  la imagen es decorativa y queda oculta al lector de pantalla. Con «Reducir movimiento» no hay animaciones.
+- Mockup: `mockups/vehiculos/`.
+
 ## Figma y Canva
 - **Figma (editable):** https://www.figma.com/design/OA1NBJIV3dMNnGRJ6y7AYk  
   Archivo «AyaRuta · Mockups» en el equipo personal. Contiene las 5 pantallas construidas como capas
