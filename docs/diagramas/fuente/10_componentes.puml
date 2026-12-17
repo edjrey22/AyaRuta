@@ -1,62 +1,62 @@
 @startuml componentes
 !include _estilo.iuml
 title Diagrama de componentes · Arquitectura limpia del backend
-package "App móvil (Expo / React Native)" {
-  [Pantallas] --> [Hooks react-query]
-  [Hooks react-query] --> [ApiClient]
-  [AuthContext] --> [ApiClient]
-  [AuthContext] --> [SecureStore]
+skinparam componentStyle rectangle
+package "App móvil (Expo / React Native)" as M {
+  [Pantallas y hooks react-query] as UI
+  [ApiClient + AuthContext\n(SecureStore)] as AC
 }
 package "API (FastAPI)" {
-  package "presentation/http" {
-    [Middleware\nlímite de tasa · métricas · GZip] --> [Routers]
-    [Routers] --> [deps.py\n(inyección)]
+  package "presentation/http" as P {
+    [Middleware\nlímite de tasa · métricas · GZip] as MW
+    [Routers y esquemas] as RT
+    [deps.py\n(inyección)] as DEP
   }
-  package "application" {
-    [Casos de uso] --> [Puertos]
-    [Casos de uso] --> [EdgeStateService]
+  [bootstrap.Container\n(raíz de composición)] as BOOT
+  package "application" as A {
+    [Casos de uso\nPlanRoute · ReportAlert · BuildHeatmap\nForecastEdge · GetRoadRisk · RegisterDriver…] as UC
+    [EdgeStateService] as ES
+    [Puertos (Protocol)\nrepositorios · Cache · TokenService\nWeatherProvider · Clock…] as PORTS
   }
-  package "domain" {
-    [Entidades y reglas]
-    [Ruteo A*] 
-    [BPR + HCM]
-    [Pronóstico ridge (LargeST)]
-    [Espacial H3 · Gi* · DBSCAN]
-    [IA semántica\nreglas + Naive Bayes]
-    [Riesgo vial]
+  package "domain" as D {
+    [Entidades y errores] as ENT
+    [Tráfico\nA* · BPR + HCM · H3/Gi* · DBSCAN\npronóstico ridge · riesgo] as TRF
+    [IA semántica\nreglas + Naive Bayes] as SEM
   }
-  package "infrastructure" {
-    [Repositorios SQLAlchemy]
-    [Caché Redis]
-    [bcrypt · JWT]
-    [Clima Open-Meteo]
-    [Ollama (opcional)]
-    [Modelos entrenados\nred OSM · ONSV]
+  package "infrastructure" as I {
+    [Repositorios SQLAlchemy] as REPO
+    [Caché Redis / memoria] as CACHE
+    [bcrypt · JWT · reloj] as SEC
+    [Clima Open-Meteo] as WX
+    [Modelos entrenados\nred OSM · ONSV · Ollama] as MOD
   }
-  [bootstrap.Container] ..> [deps.py\n(inyección)] : provee adaptadores
 }
-[deps.py\n(inyección)] --> [Casos de uso]
-[Casos de uso] --> [Entidades y reglas]
-[Casos de uso] --> [Ruteo A*]
-[EdgeStateService] --> [Pronóstico ridge (LargeST)]
-[EdgeStateService] --> [BPR + HCM]
-[Casos de uso] --> [Espacial H3 · Gi* · DBSCAN]
-[Casos de uso] --> [IA semántica\nreglas + Naive Bayes]
-[Casos de uso] --> [Riesgo vial]
-[Repositorios SQLAlchemy] ..|> [Puertos]
-[Caché Redis] ..|> [Puertos]
-[bcrypt · JWT] ..|> [Puertos]
-[Clima Open-Meteo] ..|> [Puertos]
-[ApiClient] --> [Middleware\nlímite de tasa · métricas · GZip] : HTTPS/JSON
-database "PostgreSQL" as PG
-database "Redis" as RD
+database "PostgreSQL\n(Supabase)" as PG
+database "Redis\n(Upstash)" as RD
 cloud "Open-Meteo" as OM
-[Repositorios SQLAlchemy] --> PG
-[Caché Redis] --> RD
-[Clima Open-Meteo] --> OM
-note bottom of [Entidades y reglas]
+UI --> AC
+AC --> MW : HTTPS/JSON
+MW --> RT
+RT --> DEP
+DEP --> UC
+BOOT ..> DEP : provee adaptadores
+UC --> PORTS
+UC --> ES
+UC --> ENT
+UC --> TRF
+UC --> SEM
+ES --> TRF
+REPO ..|> PORTS
+CACHE ..|> PORTS
+SEC ..|> PORTS
+WX ..|> PORTS
+MOD ..|> PORTS
+REPO --> PG
+CACHE --> RD
+WX --> OM
+note bottom of TRF
   Regla de dependencia: domain no importa
-  application ni infrastructure (verificada
-  en tests/unit/test_arquitectura.py)
+  application, infrastructure ni frameworks
+  (tests/unit/test_arquitectura.py)
 end note
 @enduml

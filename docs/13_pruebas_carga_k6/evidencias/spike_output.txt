@@ -1,39 +1,37 @@
-
-
   █ THRESHOLDS 
 
     http_req_failed
-    ✓ 'rate<0.05' rate=0.14%
+    ✓ 'rate<0.05' rate=0.00%
 
 
   █ TOTAL RESULTS 
 
-    checks_total.......: 44112  313.398018/s
-    checks_succeeded...: 99.89% 44065 out of 44112
-    checks_failed......: 0.10%  47 out of 44112
+    checks_total.......: 19460   138.886483/s
+    checks_succeeded...: 100.00% 19460 out of 19460
+    checks_failed......: 0.00%   0 out of 19460
 
     ✓ heatmap 200
-    ✗ ruta 200
-      ↳  99% — ✓ 11018 / ✗ 10
+    ✓ ruta 200
     ✓ ruta dinámica <= estática
-    ✗ alertas 200
-      ↳  99% — ✓ 10991 / ✗ 37
+    ✓ alertas 200
 
     HTTP
-    http_req_duration..............: avg=763.26ms min=2.48ms med=777.98ms max=3.43s p(90)=1.31s p(95)=1.46s
-      { expected_response:true }...: avg=763.37ms min=2.48ms med=778.45ms max=3.43s p(90)=1.31s p(95)=1.46s
-    http_req_failed................: 0.14%  47 out of 33084
-    http_reqs......................: 33084  235.048513/s
+    http_req_duration..............: avg=2.24s min=2.74ms med=2.29s max=5.27s  p(90)=3.92s  p(95)=4.23s
+      { expected_response:true }...: avg=2.24s min=2.74ms med=2.29s max=5.27s  p(90)=3.92s  p(95)=4.23s
+    http_req_failed................: 0.00%  0 out of 14595
+    http_reqs......................: 14595  104.164862/s
 
     EXECUTION
-    iteration_duration.............: avg=3.29s    min=1.01s  med=3.6s     max=6.45s p(90)=4.38s p(95)=4.62s
-    iterations.....................: 11028  78.349504/s
-    vus............................: 1      min=1           max=500
-    vus_max........................: 500    min=500         max=500
+    iteration_duration.............: avg=7.72s min=1.04s  med=8.97s max=11.37s p(90)=10.22s p(95)=10.4s
+    iterations.....................: 4865   34.721621/s
+    vus............................: 1      min=1          max=500
+    vus_max........................: 500    min=500        max=500
 
     NETWORK
-    data_received..................: 157 MB 1.1 MB/s
-    data_sent......................: 4.0 MB 29 kB/s
+    data_received..................: 1.4 GB 9.8 MB/s
+    data_sent......................: 1.8 MB 13 kB/s
 
 
 
+
+default ✓ [ 100% ] 000/500 VUs  2m20s

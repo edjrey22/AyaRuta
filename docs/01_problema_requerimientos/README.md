@@ -51,7 +51,7 @@ y recibe los conteos del módulo M1 (YOLO11 + ByteTrack) o de SUMO.
 ## Requerimientos no funcionales
 | ID | Atributo | Requerimiento medible | Evidencia |
 |---|---|---|---|
-| RNF-01 | Rendimiento | p95 de `/routes` < 800 ms y de `/heatmap` < 300 ms con 100 usuarios | k6 `load.js`: 18,3 ms y 11,2 ms |
+| RNF-01 | Rendimiento | p95 de `/routes` < 800 ms y de `/heatmap` < 300 ms con 100 usuarios | k6 `load.js` en la red real: 451.0 ms y 267.2 ms |
 | RNF-02 | Escalabilidad | Escalar de 3 a 20 réplicas sin cambiar código (API sin estado) | `infra/k8s/base/api-hpa.yaml` |
 | RNF-03 | Disponibilidad | 99,5 % mensual; errores 5xx < 1 % | PDB, 3 réplicas, BD con 2 réplicas, alertas Prometheus |
 | RNF-04 | Seguridad | Contraseñas bcrypt, JWT, TLS 1.2+, roles, límite de tasa | `infrastructure/security.py`, WAF, `main.py` |

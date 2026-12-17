@@ -25,7 +25,8 @@ class BuildHeatmap:
         z = spatial.getis_ord_gi_star(values, k=1)
         cells = [{"h3": c, "congestion": round(values[c], 3), "z": round(z[c], 3),
                   "class": spatial.classify_z(z[c]),
-                  "boundary": [[lat, lon] for lat, lon in spatial.cell_boundary(c)]} for c in values]
+                  "boundary": [[round(lat, 6), round(lon, 6)] for lat, lon in spatial.cell_boundary(c)]}
+                 for c in values]
         cells.sort(key=lambda x: -x["z"])
         return {"resolution": res, "generated_at": self.clock.now().isoformat(), "cells": cells}
 
