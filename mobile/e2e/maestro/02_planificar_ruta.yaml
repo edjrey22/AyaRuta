@@ -5,9 +5,12 @@ appId: pe.ayaruta.app
 - tapOn: { id: "origin-caceres" }
 - assertVisible: "¿A dónde vas?"
 - tapOn: { id: "dest-castilla" }
+# La ruta se abre primero en 3D (spec 010); al cerrarla queda el resumen en el mapa.
 - extendedWaitUntil:
-    visible: { id: "route-summary" }
+    visible: { id: "nav-preview" }
     timeout: 10000
+- tapOn: { id: "nav-close" }
+- assertVisible: { id: "route-summary" }
 - assertVisible: { id: "route-saving" }
 - tapOn: { id: "toggle-usual" }
 - assertVisible: "Ocultar ruta habitual"

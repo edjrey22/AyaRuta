@@ -3,4 +3,5 @@ flows:
   - 01_registro_login.yaml
   - 02_planificar_ruta.yaml
   - 03_reportar_aviso.yaml
+  - 05_navegacion_3d.yaml
   - 04_perfil_logout.yaml

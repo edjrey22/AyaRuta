@@ -40,12 +40,54 @@ perfil. `mockups/00_panel_pantallas.png` las reúne en una lámina.
 objetivos de 48 dp, contraste AA del texto sobre fondo, la congestión nunca depende solo del color
 (leyenda con extremos rotulados y textos de nivel).
 
+## Navegación guiada en 3D (spec 010)
+Al elegir una ruta, la app pasa a una vista 3D con los edificios reales de OpenStreetMap y guía al
+conductor maniobra por maniobra (`mobile/src/navigation3d/`). Láminas en `mockups/navegacion_3d/`:
+`propuesta_visual.png` (dirección aprobada por el autor: tema automático día/noche), las capturas de la
+pantalla real de la app en el navegador (`app_*.png`, `app_panel.png`: vista previa y en marcha, día y noche,
+con la simulación del recorrido) y los renders del mapa (`mapa_*.png`).
+
+| Decisión | Motivo |
+|---|---|
+| Como máximo tres bloques en pantalla: maniobra, un aviso y la barra del viaje | Se lee de un vistazo; nada compite con el camino |
+| Distancias redondeadas (10 m / 0,1 km) y minutos enteros | Precisión que el conductor puede usar, no ruido |
+| Un único aviso con prioridad (fuera de ruta > tráfico lento) | Evita la sobrecarga de alertas |
+| La ruta se dibuja encima de los edificios y lo recorrido se apaga en gris | La ruta nunca queda tapada; el avance se ve sin leer |
+| Tema automático: claro de día, noche desde las 18:00, con botón para fijarlo | Legible bajo el sol de Ayacucho y sin encandilar de noche |
+| La vista 3D se abre sola al elegir la ruta | Es la vista por defecto, no una opción más |
+| Vías con borde y nombre, edificios translúcidos y la calzada de la ruta resaltada | El conductor ve por qué calle va, no una línea sobre los techos |
+| Avance continuo cuadro a cuadro de la flecha, la cámara y el trazo (sin pausas entre lecturas del GPS) | Movimiento fluido; medido a 33 m/s constantes en la simulación |
+| Animaciones breves y con propósito (dibujo de la ruta 900 ms, cámara 1200 ms, tarjeta 250 ms) | Orientan sin distraer; ninguna anima en bucle |
+| «Reducir movimiento» del sistema vuelve instantáneas todas las transiciones | Accesibilidad (WCAG 2.3.3) |
+| Contraste AA verificado por prueba (`navTheme.test.ts`) en ambos temas | Accesibilidad comprobable |
+
+Heurísticas: visibilidad del estado (distancia a la maniobra y lo recorrido), control y libertad («Salir»,
+«Recalcular», tema), prevención de errores (aviso «Fuera de ruta» tras dos lecturas para no alarmar por
+ruido del GPS), estética minimalista (solo lo esencial).
+
+## Tipo de vehículo y animaciones (spec 011)
+- **«¿En qué vas?»**: auto, mototaxi, moto, combi o bicicleta, cada uno con su mini imagen plana en los
+  colores del logo (rojo del arco, moldura, ocre, verde del cerro e índigo). La elección se recuerda en el
+  dispositivo y el vehículo acompaña todo el viaje.
+- **Animaciones que responden a la persona**, cortas y con el controlador nativo: el vehículo elegido entra
+  rodando (320 ms); mientras se calcula la ruta, recorre una pista punteada; en la vista previa 3D su placa
+  aparece con un rebote; en el mapa flota sobre la flecha. Nada se anima al abrir una pantalla.
+- **Dato puntual por vehículo**: los motorizados comparten la ETA del modelo de tráfico; la bicicleta usa
+  15 km/h, porque no depende de la congestión.
+- **Accesibilidad**: el selector es un grupo de opciones (`radiogroup`/`radio`) con el nombre del vehículo;
+  la imagen es decorativa y queda oculta al lector de pantalla. Con «Reducir movimiento» no hay animaciones.
+- Mockup: `mockups/vehiculos/`.
+
 ## Figma y Canva
 - **Figma (editable):** https://www.figma.com/design/OA1NBJIV3dMNnGRJ6y7AYk  
   Archivo «AyaRuta · Mockups» en el equipo personal. Contiene las 5 pantallas construidas como capas
   editables (no imágenes), una colección de variables «AyaRuta · tokens» con la paleta del sistema de diseño
   y componentes reutilizables: Botón (Primario/Secundario), Chip (Activo/Inactivo), Campo de texto y
   Barra de pestañas. Tipografía Atkinson Hyperlegible, igual que la app.
+  La sección **Navegación 3D** agrega las pantallas 06 a 09 (vista previa y en marcha, día y noche) y sus
+  componentes con variantes `Tema=Día/Noche`: Tarjeta de maniobra, Luego, Barra del viaje, Aviso de tráfico,
+  Hoja de vista previa y Botón de tema. Las variables `mapa/*` y `noche/*` amplían la colección de tokens
+  (el plan gratuito de Figma admite un solo modo, por eso el tema noche va como variables propias).
 - **Canva:** no se usó porque la cuenta no tenía créditos disponibles para crear diseños.
 - **Higgsfield:** el conector disponible es de solo lectura (no genera ni sube imágenes).
 - Los PNG de esta carpeta (`mockups/`) se generaron desde HTML con los mismos tokens y sirven como respaldo.
