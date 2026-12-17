@@ -1,8 +1,8 @@
-# Ruta: prototipo 3D para Expo Go
+# AyaRuta: prototipo 3D para Expo Go
 
-![Logo de Ruta](docs/logo/ruta_logo_horizontal.png)
+![Logotipo de AyaRuta](../docs/07_ui_ux/logo/ayaruta_logotipo.png)
 
-Prototipo ejecutable del aplicativo **Ruta** (antes AyaRuta). Funciona en el teléfono con **Expo Go**, sin servidor propio:
+Prototipo ejecutable del aplicativo **AyaRuta**. Funciona en el teléfono con **Expo Go**, sin servidor propio:
 toda la lógica de la tesis (BPR, demora del HCM, H3 + Getis-Ord Gi\*, A\* con peso dinámico y avisos)
 corre en el dispositivo sobre la red vial real de Ayacucho tomada de OpenStreetMap.
 

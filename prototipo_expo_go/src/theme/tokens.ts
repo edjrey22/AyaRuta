@@ -1,14 +1,25 @@
-/** Tokens del sistema de diseño de Ruta (los mismos del aplicativo y del archivo de Figma). */
+/**
+ * Tokens del sistema de diseño de AyaRuta (los mismos del aplicativo).
+ * Marca: colores del Arco del Triunfo de Ayacucho. La ruta conserva el azul retablo porque es el color
+ * que más contrasta con el tráfico y con la paleta cálida de la marca.
+ */
 export const color = {
-  mist: '#EEF2F6',
+  arco: '#B83A2E',
+  arcoDeep: '#A12C22',
+  moldura: '#F4F0EA',
+  fachada: '#E2AE34',
+  fachadaText: '#8A5E0A',
+  cerro: '#3F6B4A',
+  cielo: '#3D7CB0',
+  mist: '#F3F1EC',
   surface: '#FFFFFF',
   ink: '#14213D',
   inkMuted: '#4A5671',
-  line: '#D5DCE5',
+  line: '#DDD8CF',
   route: '#2B50AA',
   routeBright: '#3D6BE0',
-  ok: '#1F7A5A',
-  heat: ['#F6DCE5', '#EBA3BC', '#D45A87', '#B01E57', '#6E0B33'],
+  ok: '#3F6B4A',
+  heat: ['#FBEFCB', '#F2C35A', '#E07B3C', '#B83A2E', '#6B1A14'],
   traffic: ['#1E9E5A', '#9CC93B', '#F2A900', '#E8541E', '#A3141B'],
 };
 

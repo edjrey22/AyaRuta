@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
+import { AnimatedLogo } from '../components/AnimatedLogo';
 import { Button, TextField } from '../components/ui';
 import { colors, font, space, type } from '../theme/tokens';
 
@@ -30,7 +31,7 @@ export function LoginScreen({ onRegister }: { onRegister: () => void }) {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.wrap}>
       <View style={s.brand}>
-        <Text style={s.logo}>AyaRuta</Text>
+        <AnimatedLogo width={220} />
         <Text style={s.tag}>Llega antes por Huamanga, esquivando el tráfico del centro.</Text>
       </View>
       <TextField testID="login-email" label="Correo" value={email} onChangeText={setEmail}
@@ -46,7 +47,6 @@ export function LoginScreen({ onRegister }: { onRegister: () => void }) {
 const s = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.mist, padding: space.xl, justifyContent: 'center' },
   brand: { marginBottom: space.xxl },
-  logo: { fontFamily: font.bold, fontSize: type.display, color: colors.route, letterSpacing: -0.5 },
   tag: { fontFamily: font.regular, fontSize: type.lead, color: colors.ink, marginTop: space.s, lineHeight: 27 },
   second: { marginTop: space.m },
 });
