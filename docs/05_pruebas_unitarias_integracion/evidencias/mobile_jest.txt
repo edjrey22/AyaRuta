@@ -1,37 +1,66 @@
 A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
------------------------|---------|----------|---------|---------|-------------------
-File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
------------------------|---------|----------|---------|---------|-------------------
-All files              |   92.91 |     83.5 |   85.88 |   94.95 |                   
- src                   |     100 |      100 |     100 |     100 |                   
-  config.ts            |     100 |      100 |     100 |     100 |                   
- src/api               |   86.48 |    80.39 |      70 |   85.96 |                   
-  client.ts            |   81.81 |    81.25 |   52.63 |      80 | 23,69-73,83-89,98 
-  hooks.ts             |     100 |    66.66 |     100 |     100 | 15                
-  types.ts             |       0 |        0 |       0 |       0 |                   
- src/auth              |    90.9 |       50 |   83.33 |     100 |                   
-  AuthContext.tsx      |    90.9 |       50 |   83.33 |     100 | 24-54             
- src/components        |     100 |    76.31 |     100 |     100 |                   
-  AlertCard.tsx        |     100 |       50 |     100 |     100 | 11-16             
-  CongestionLegend.tsx |     100 |      100 |     100 |     100 |                   
-  RouteSummary.tsx     |     100 |       75 |     100 |     100 | 23                
-  ui.tsx               |     100 |    84.61 |     100 |     100 | 18-20,45-46       
- src/data              |     100 |      100 |     100 |     100 |                   
-  places.ts            |     100 |      100 |     100 |     100 |                   
- src/screens           |   95.45 |     85.5 |   96.15 |   97.36 |                   
-  AlertsScreen.tsx     |   93.33 |    78.57 |   85.71 |   93.33 | 47                
-  LoginScreen.tsx      |     100 |    83.33 |     100 |     100 | 31                
-  MapScreen.tsx        |   96.42 |    84.84 |     100 |     100 | 32-44,76-77       
-  ProfileScreen.tsx    |     100 |      100 |     100 |     100 |                   
-  RegisterScreen.tsx   |      90 |    83.33 |     100 |   94.11 | 24                
- src/theme             |     100 |      100 |     100 |     100 |                   
-  tokens.ts            |     100 |      100 |     100 |     100 |                   
- src/utils             |   95.34 |    94.44 |     100 |   96.66 |                   
-  congestion.ts        |    90.9 |    88.23 |     100 |   93.75 | 9                 
-  format.ts            |     100 |      100 |     100 |     100 |                   
------------------------|---------|----------|---------|---------|-------------------
-Test Suites: 9 passed, 9 total
-Tests:       39 passed, 39 total
+-----------------------------|---------|----------|---------|---------|---------------------
+File                         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+-----------------------------|---------|----------|---------|---------|---------------------
+All files                    |   92.14 |    82.35 |   86.57 |   94.76 |                     
+ src                         |     100 |      100 |     100 |     100 |                     
+  config.ts                  |     100 |      100 |     100 |     100 |                     
+ src/api                     |   86.48 |    80.39 |      70 |   85.96 |                     
+  client.ts                  |   81.81 |    81.25 |   52.63 |      80 | 23,69-73,83-89,98   
+  hooks.ts                   |     100 |    66.66 |     100 |     100 | 15                  
+  types.ts                   |       0 |        0 |       0 |       0 |                     
+ src/auth                    |    90.9 |       50 |   83.33 |     100 |                     
+  AuthContext.tsx            |    90.9 |       50 |   83.33 |     100 | 24-54               
+ src/components              |   95.23 |    75.55 |   94.11 |   97.43 |                     
+  AlertCard.tsx              |     100 |       50 |     100 |     100 | 11-16               
+  AnimatedLogo.tsx           |    91.3 |    71.42 |   85.71 |      95 | 19                  
+  CongestionLegend.tsx       |     100 |      100 |     100 |     100 |                     
+  RouteSummary.tsx           |     100 |       75 |     100 |     100 | 23                  
+  ui.tsx                     |     100 |    84.61 |     100 |     100 | 18-20,45-46         
+ src/data                    |     100 |      100 |     100 |     100 |                     
+  places.ts                  |     100 |      100 |     100 |     100 |                     
+ src/navigation3d            |    92.8 |    79.74 |   89.74 |   99.03 |                     
+  NavigationScreen.tsx       |   93.15 |    81.53 |   94.11 |   98.33 | 37                  
+  useTripNavigation.ts       |   92.42 |    71.42 |   86.36 |     100 | 20,45-55,75         
+ src/navigation3d/components |   94.44 |    57.14 |     100 |     100 |                     
+  ManeuverCard.tsx           |    90.9 |       50 |     100 |     100 | 19-40               
+  NavNotice.tsx              |     100 |       75 |     100 |     100 | 18                  
+  TripBar.tsx                |     100 |       50 |     100 |     100 | 21                  
+ src/navigation3d/domain     |   97.67 |    85.29 |     100 |    97.9 |                     
+  geo.ts                     |   98.43 |    70.58 |     100 |     100 | 42,73-74,87,92      
+  maneuvers.ts               |   95.55 |    83.87 |     100 |   94.44 | 66-67               
+  motion.ts                  |     100 |      100 |     100 |     100 |                     
+  navState.ts                |   97.91 |    88.88 |     100 |   97.77 | 67                  
+  theme.ts                   |     100 |     92.3 |     100 |     100 | 56                  
+ src/navigation3d/map        |   62.96 |    73.07 |      60 |   65.95 |                     
+  Map3D.tsx                  |     100 |       50 |     100 |     100 | 33                  
+  Map3D.web.tsx              |       0 |        0 |       0 |       0 | 21-44               
+  mapHtml.ts                 |     100 |      100 |     100 |     100 |                     
+  mapStyle.ts                |     100 |      100 |     100 |     100 |                     
+  messages.ts                |     100 |      100 |     100 |     100 |                     
+ src/screens                 |   94.94 |       85 |   96.42 |   97.64 |                     
+  AlertsScreen.tsx           |   93.33 |    78.57 |   85.71 |   93.33 | 47                  
+  LoginScreen.tsx            |     100 |    83.33 |     100 |     100 | 32                  
+  MapScreen.tsx              |   94.87 |    84.09 |     100 |     100 | 20,38,50-62,101-102 
+  ProfileScreen.tsx          |     100 |      100 |     100 |     100 |                     
+  RegisterScreen.tsx         |      90 |    83.33 |     100 |   94.11 | 24                  
+ src/theme                   |     100 |      100 |     100 |     100 |                     
+  tokens.ts                  |     100 |      100 |     100 |     100 |                     
+ src/utils                   |   92.72 |    94.73 |   84.61 |   97.29 |                     
+  congestion.ts              |    90.9 |    88.23 |     100 |   93.75 | 9                   
+  format.ts                  |     100 |      100 |     100 |     100 |                     
+  useReduceMotion.ts         |   83.33 |      100 |   66.66 |     100 |                     
+ src/vehicles                |   97.43 |     90.9 |      92 |   98.41 |                     
+  VehicleIcon.tsx            |     100 |        0 |     100 |     100 | 7                   
+  VehicleLoader.tsx          |     100 |    83.33 |     100 |     100 | 30                  
+  VehicleSelector.tsx        |     100 |    91.66 |     100 |     100 | 48                  
+  motion.ts                  |     100 |      100 |     100 |     100 |                     
+  useVehicle.ts              |    87.5 |      100 |      75 |   91.66 | 14                  
+  vehicles.ts                |     100 |      100 |     100 |     100 |                     
+-----------------------------|---------|----------|---------|---------|---------------------
+
+Test Suites: 19 passed, 19 total
+Tests:       96 passed, 96 total
 Snapshots:   0 total
-Time:        6.673 s
+Time:        7.795 s
 Ran all test suites.

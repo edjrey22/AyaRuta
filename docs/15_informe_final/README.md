@@ -1,7 +1,7 @@
 # Criterio 15 · Informe final
 
 `Informe_Final_AyaRuta.docx`: informe en Word con la estructura de la UNSCH y las normas APA 7
-(carátula, índice, listas de tablas y figuras, resumen, capítulos por criterio, conclusiones,
+(carátula según el modelo del curso IS-488 Arquitectura de Software, índice, listas de tablas y figuras, resumen, capítulos por criterio, conclusiones,
 recomendaciones, referencias y anexos). Incluye los diagramas UML y C4, los mockups, los resultados
 de pruebas y de carga, y el experimento de 36 pares origen-destino.
 

@@ -47,6 +47,11 @@ y recibe los conteos del módulo M1 (YOLO11 + ByteTrack) o de SUMO.
 | RF-17 | Dejar en revisión los mensajes que no son incidentes viales | Media | spec 008 · `POST /alerts` |
 | RF-18 | Reconocer avisos sin palabras clave exactas (clasificador entrenado) | Media | spec 008 · `POST /alerts` |
 | RF-19 | Mostrar la capa de riesgo con siniestros fatales del ONSV y la exposición de la ruta | Media | spec 009 · `/risk` |
+| RF-20 | Ver la ruta sobre las calles en 3D antes de salir | Alta | spec 010 · navegación 3D |
+| RF-21 | Guiar maniobra por maniobra con información mínima | Alta | spec 010 · `NavigationScreen` |
+| RF-22 | Adaptar la vista al día y la noche y respetar «Reducir movimiento» | Media | spec 010 · `navTheme`, `motion` |
+| RF-23 | Elegir el tipo de vehículo con una mini imagen | Media | spec 011 · `VehicleSelector` |
+| RF-24 | Recordar el vehículo y ajustar la hora de llegada | Media | spec 011 · `useVehicle` |
 
 ## Requerimientos no funcionales
 | ID | Atributo | Requerimiento medible | Evidencia |
