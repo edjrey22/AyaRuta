@@ -95,10 +95,10 @@ export function buildMapHtml(o: MapHtmlOptions): string {
       paint:{'line-color':'#3D6BE0','line-width':7}});
     map.addLayer({id:'signals',type:'circle',source:'signals',minzoom:15.5,
       paint:{'circle-radius':['interpolate',['linear'],['zoom'],15.5,3,18,6],'circle-color':'#14213D','circle-stroke-color':'#FFFFFF','circle-stroke-width':1.5}});
-    map.addLayer({id:'alerts-halo',type:'circle',source:'alerts',paint:{'circle-radius':18,'circle-color':'#B01E57','circle-opacity':0.18}});
-    map.addLayer({id:'alerts',type:'circle',source:'alerts',paint:{'circle-radius':9,'circle-color':'#B01E57','circle-stroke-color':'#FFFFFF','circle-stroke-width':2.5}});
+    map.addLayer({id:'alerts-halo',type:'circle',source:'alerts',paint:{'circle-radius':18,'circle-color':'#B83A2E','circle-opacity':0.18}});
+    map.addLayer({id:'alerts',type:'circle',source:'alerts',paint:{'circle-radius':9,'circle-color':'#B83A2E','circle-stroke-color':'#FFFFFF','circle-stroke-width':2.5}});
     map.addLayer({id:'pins',type:'circle',source:'pins',
-      paint:{'circle-radius':['match',['get','k'],'origin',8,10],'circle-color':['match',['get','k'],'origin','#FFFFFF','#B01E57'],
+      paint:{'circle-radius':['match',['get','k'],'origin',8,10],'circle-color':['match',['get','k'],'origin','#FFFFFF','#B83A2E'],
              'circle-stroke-color':['match',['get','k'],'origin','#3D6BE0','#FFFFFF'],'circle-stroke-width':['match',['get','k'],'origin',4,3]}});
   }
 

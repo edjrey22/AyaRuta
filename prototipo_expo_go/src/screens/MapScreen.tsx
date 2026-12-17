@@ -134,7 +134,7 @@ export default function MapScreen(props: { options?: Options }) {
       {/* Barra de búsqueda y capas */}
       <View style={[st.top, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <Pressable testID="buscar" style={st.search} onPress={() => setSearching(true)} accessibilityRole="search">
-          <Image source={require('../../assets/logo.png')} style={st.logo} accessibilityLabel="Ruta" />
+          <Image source={require('../../assets/logo.png')} style={st.logo} accessibilityLabel="AyaRuta" />
           <T s={size.sm} c={a.dest ? color.ink : color.inkMuted} lines={1} style={{ flex: 1 }}>
             {a.dest ? a.dest.name : '¿A dónde vas?'}
           </T>
