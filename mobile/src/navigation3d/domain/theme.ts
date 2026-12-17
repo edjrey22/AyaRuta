@@ -10,6 +10,9 @@ export interface MapPalette {
   routeEnd: string;
   routeDone: string;
   routeGlow: boolean;
+  /** Nombre de las calles sobre el mapa. */
+  label: string;
+  labelHalo: string;
   destination: string;
   /** Colores de las tarjetas sobre el mapa. */
   card: string;
@@ -20,14 +23,16 @@ export interface MapPalette {
 }
 
 export const DAY: MapPalette = {
-  name: 'day', background: '#E9EEF3', road: '#FFFFFF', roadCasing: '#D3DAE3', building: '#FFFFFF',
-  buildingOpacity: 0.92, route: '#3D6BE0', routeEnd: '#6F95F0', routeDone: '#AEB8C7', routeGlow: false,
+  name: 'day', background: '#E1E7EE', road: '#FFFFFF', roadCasing: '#A9B5C5', building: '#F7F8FA',
+  buildingOpacity: 0.72, route: '#3D6BE0', routeEnd: '#6F95F0', routeDone: '#AEB8C7', routeGlow: false,
+  label: '#4A5672', labelHalo: '#FFFFFF',
   destination: '#B01E57', card: '#FFFFFF', ink: '#14213D', inkSoft: '#4A5672', accent: '#2B50AA', warn: '#9A5B00',
 };
 
 export const NIGHT: MapPalette = {
-  name: 'night', background: '#0D1524', road: '#26344F', roadCasing: '#0D1524', building: '#2A3A5A',
-  buildingOpacity: 0.95, route: '#3F7BFF', routeEnd: '#8FB4FF', routeDone: '#46536B', routeGlow: true,
+  name: 'night', background: '#0D1524', road: '#3A4D73', roadCasing: '#0A111D', building: '#22314D',
+  buildingOpacity: 0.8, route: '#3F7BFF', routeEnd: '#8FB4FF', routeDone: '#5A6680', routeGlow: true,
+  label: '#C4CEDF', labelHalo: '#0D1524',
   destination: '#E04A86', card: '#16223A', ink: '#F2F5FA', inkSoft: '#A9B6CC', accent: '#3F6FE0', warn: '#FFB35C',
 };
 

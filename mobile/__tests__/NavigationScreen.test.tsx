@@ -45,10 +45,14 @@ it('guía maniobra por maniobra con la simulación y termina al llegar', async (
   expect(screen.getByTestId('maneuver-distance').props.children).toBe('130 m');
   expect(screen.getByTestId('notice-traffic')).toBeTruthy();
   expect(screen.getByTestId('trip-bar')).toBeTruthy();
-  const cams = sent().filter((c) => c.type === 'camera');
-  expect(cams[0].target.duration).toBe(1200);
-  expect(cams[1].target.duration).toBe(1000);
-  expect(sent().some((c) => c.type === 'setProgress')).toBe(true);
+  // Seguimiento continuo: la primera orden vuela detrás del conductor; las siguientes interpolan
+  // durante algo más que el intervalo entre lecturas, así el avance nunca se detiene.
+  const fol = sent().filter((c) => c.type === 'follow');
+  expect(fol[0]).toMatchObject({ first: true, flyMs: 1200, along: 0, camera: { pitch: 60, zoom: 17.2, offsetTop: 240 } });
+  expect(fol[1]).toMatchObject({ first: false, durationMs: 1150 });
+  expect(fol[1].durationMs).toBeGreaterThan(1000); // SIM_TICK_MS
+  const alongs = fol.map((c) => c.along);
+  expect(alongs).toEqual([...alongs].sort((a, b) => a - b)); // nunca retrocede
   await act(async () => { jest.advanceTimersByTime(8000); });
   expect(screen.getByTestId('nav-arrived')).toBeTruthy();
   expect(screen.getByText('A las 12:00')).toBeTruthy();
@@ -79,6 +83,7 @@ it('con GPS: fuera de ruta ofrece recalcular y sigue con la nueva ruta', async (
   const lejos = { coords: { latitude: -13.158, longitude: -74.2255 } };
   await act(async () => { push(lejos); push(lejos); });
   expect(screen.getByTestId('notice-off-route')).toBeTruthy();
+  expect(sent().filter((c) => c.type === 'setPuck').pop().at).toEqual([-74.2255, -13.158]);
   expect(screen.queryByTestId('notice-traffic')).toBeNull(); // un solo aviso a la vez
   await act(async () => { fireEvent.press(screen.getByTestId('reroute')); });
   expect(api.route).toHaveBeenCalledWith({ lat: -13.158, lon: -74.2255 }, navRoute.path[4], 'dynamic');

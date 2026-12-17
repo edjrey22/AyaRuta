@@ -7,4 +7,7 @@
 - [x] T6 Pantalla de navegación 3D: vista previa, guía y llegada (`NavigationScreen.test.tsx`)
 - [x] T7 Botón «Iniciar navegación» desde la ruta calculada en el mapa (`MapScreen.test.tsx`)
 - [x] T8 Flujo E2E con simulación de recorrido (`05_navegacion_3d.yaml`)
+- [x] T10 La vista 3D se abre sola al calcular la ruta (`MapScreen.test.tsx`)
+- [x] T11 Calle de la ruta visible: vías con borde y nombre, edificios translúcidos (`mapStyle.test.ts`)
+- [x] T12 Seguimiento continuo cuadro a cuadro, sin pausas ni retrocesos (`NavigationScreen.test.tsx`)
 - [x] T9 Documentación de UI/UX y escalabilidad del frontend actualizada

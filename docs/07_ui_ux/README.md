@@ -54,6 +54,9 @@ con la simulación del recorrido) y los renders del mapa (`mapa_*.png`).
 | Un único aviso con prioridad (fuera de ruta > tráfico lento) | Evita la sobrecarga de alertas |
 | La ruta se dibuja encima de los edificios y lo recorrido se apaga en gris | La ruta nunca queda tapada; el avance se ve sin leer |
 | Tema automático: claro de día, noche desde las 18:00, con botón para fijarlo | Legible bajo el sol de Ayacucho y sin encandilar de noche |
+| La vista 3D se abre sola al elegir la ruta | Es la vista por defecto, no una opción más |
+| Vías con borde y nombre, edificios translúcidos y la calzada de la ruta resaltada | El conductor ve por qué calle va, no una línea sobre los techos |
+| Avance continuo cuadro a cuadro de la flecha, la cámara y el trazo (sin pausas entre lecturas del GPS) | Movimiento fluido; medido a 33 m/s constantes en la simulación |
 | Animaciones breves y con propósito (dibujo de la ruta 900 ms, cámara 1200 ms, tarjeta 250 ms) | Orientan sin distraer; ninguna anima en bucle |
 | «Reducir movimiento» del sistema vuelve instantáneas todas las transiciones | Accesibilidad (WCAG 2.3.3) |
 | Contraste AA verificado por prueba (`navTheme.test.ts`) en ambos temas | Accesibilidad comprobable |

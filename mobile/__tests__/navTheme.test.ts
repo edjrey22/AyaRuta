@@ -22,7 +22,7 @@ it('respeta el tema elegido a mano y lo rota auto → día → noche → auto', 
 });
 
 it('aplica las duraciones de la spec y las anula con reducir movimiento', () => {
-  expect(MOTION).toEqual({ routeDraw: 900, startNavigation: 1200, follow: 1000, cardSwap: 250, arrive: 600 });
+  expect(MOTION).toEqual({ routeDraw: 900, startNavigation: 1200, follow: 1150, cardSwap: 250, arrive: 600 });
   expect(duration('routeDraw', false)).toBe(900);
   expect(duration('routeDraw', true)).toBe(0);
 });

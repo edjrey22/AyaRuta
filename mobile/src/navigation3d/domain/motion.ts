@@ -4,7 +4,8 @@ import type { LngLat } from './geo';
 export const MOTION = {
   routeDraw: 900,
   startNavigation: 1200,
-  follow: 1000,
+  /** Algo más que el intervalo del GPS (1 s): la siguiente lectura llega antes de que el avance se detenga. */
+  follow: 1150,
   cardSwap: 250,
   arrive: 600,
 } as const;

@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Polygon, Polyline } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,17 @@ export function MapScreen({ onStartNavigation }: { onStartNavigation?: (route: R
   const [showUsual, setShowUsual] = useState(false);
   const dyn = useRoute(origin, dest, 'dynamic');
   const usual = useRoute(showUsual ? origin : null, showUsual ? dest : null, 'static');
+
+  // La vista 3D es la vista por defecto de una ruta (spec 010): se abre sola al calcularla.
+  // Solo una vez por par origen-destino, para que «Salir» devuelva al mapa sin reabrirla.
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!onStartNavigation || !dyn.data || !origin || !dest) return;
+    const key = `${origin.lat},${origin.lon}>${dest.lat},${dest.lon}`;
+    if (opened.current === key) return;
+    opened.current = key;
+    onStartNavigation(dyn.data);
+  }, [dyn.data, origin, dest, onStartNavigation]);
 
   const polygons = useMemo(() => (heat.data?.cells ?? []).map((c) => (
     <Polygon key={c.h3} coordinates={c.boundary.map(([latitude, longitude]) => ({ latitude, longitude }))}
@@ -55,7 +66,7 @@ export function MapScreen({ onStartNavigation }: { onStartNavigation?: (route: R
           <>
             <RouteSummary route={dyn.data} />
             {onStartNavigation && (
-              <Button testID="start-3d" label="Iniciar navegación 3D" style={s.start}
+              <Button testID="start-3d" label="Volver a la vista 3D" style={s.start}
                 onPress={() => onStartNavigation(dyn.data!)} />
             )}
             <View style={s.actions}>

@@ -4,8 +4,10 @@
 que atiende: 7 (interfaz y experiencia de usuario), 4 (SDD), 5 y 6 (pruebas unitarias y E2E) y 8
 (escalabilidad del frontend).
 
-Al elegir una ruta, la app pasa de la vista de planificación a una **vista 3D de las calles reales del AMA**
-(edificios extruidos de OpenStreetMap) y guía al conductor maniobra por maniobra. Las animaciones orientan
+Al elegir una ruta, la app pasa **sola** (sin que el conductor lo elija) de la vista de planificación a una
+**vista 3D de las calles reales del AMA** (edificios extruidos de OpenStreetMap) y guía al conductor
+maniobra por maniobra. La calle por donde va la ruta se ve siempre: vías con borde y nombre, edificios
+semitransparentes y la calzada de la ruta resaltada con su ancho. Las animaciones orientan
 (qué cambió y hacia dónde mirar), no decoran, y los datos en pantalla se limitan a lo que el conductor
 necesita para decidir.
 
@@ -31,7 +33,7 @@ necesita para decidir.
 |---|---|---|
 | Se calcula la ruta | La línea se dibuja del origen al destino y la cámara se inclina a 3D | 900 ms |
 | Iniciar navegación | La cámara vuela detrás del conductor (inclinación 60°) | 1200 ms |
-| En marcha | La cámara sigue la posición y el rumbo con interpolación suave | ≤ 1000 ms por paso |
+| En marcha | La flecha, la cámara y el trazo avanzan cuadro a cuadro, sin pausas ni saltos; el rumbo gira suave en las esquinas | interpolación continua de 1150 ms entre lecturas de 1 s |
 | Cambia la maniobra | La tarjeta se desliza y cambia el texto | 250 ms |
 | Llegada | Pulso único en el destino y tarjeta de llegada | 600 ms |
 
@@ -42,8 +44,9 @@ Nunca hay más de una animación de cámara a la vez, ni animaciones en bucle mi
 ```gherkin
 Escenario: vista previa 3D de la ruta (HU-20)
   Dada una ruta calculada por GET /api/v1/routes
-  Cuando el conductor la ve en la pantalla de navegación
-  Entonces el mapa muestra los edificios extruidos y la ruta completa inclinada en 3D
+  Cuando el conductor elige origen y destino
+  Entonces se abre sola la vista 3D, sin un paso intermedio para elegirla
+  Y el mapa muestra las vías con su nombre, los edificios extruidos y la ruta sobre su calle, inclinada en 3D
   Y la hoja inferior muestra solo minutos, hora de llegada, distancia y el botón «Iniciar navegación»
 
 Escenario: maniobras derivadas de la ruta (HU-21)
@@ -59,6 +62,7 @@ Escenario: guía en marcha (HU-21)
   Entonces la tarjeta muestra la distancia a la próxima maniobra redondeada
   Y la barra del viaje recalcula minutos restantes, hora de llegada y distancia restante
   Y el tramo ya recorrido se pinta en gris
+  Y la flecha, la cámara y el trazo avanzan de forma continua, sin detenerse entre lecturas ni retroceder
 
 Escenario: fuera de ruta (HU-21)
   Cuando la posición queda a más de 40 m de la ruta en dos lecturas seguidas

@@ -65,6 +65,6 @@ it('redondea a 10 m bajo 1 km y a 100 m por encima', () => {
 
 it('la cámara sigue detrás del conductor, instantánea si se reduce el movimiento', () => {
   expect(followCamera([-74.2, -13.1], 90, false, true)).toEqual({ center: [-74.2, -13.1], bearing: 90, pitch: 60, zoom: 17.2, offsetTop: 240, duration: 1200 });
-  expect(followCamera([-74.2, -13.1], 90, false).duration).toBe(1000);
+  expect(followCamera([-74.2, -13.1], 90, false).duration).toBe(1150);
   expect(followCamera([-74.2, -13.1], 90, true).duration).toBe(0);
 });

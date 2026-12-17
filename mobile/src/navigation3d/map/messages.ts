@@ -10,6 +10,12 @@ export type MapCommand =
   | { type: 'setProgress'; done: LngLat[]; rest: LngLat[] }
   | { type: 'setPuck'; at: LngLat; heading: number }
   | { type: 'camera'; target: CameraTarget }
+  /**
+   * Seguimiento continuo: el mapa interpola en cada cuadro desde lo que muestra hasta `along`
+   * durante `durationMs`, de modo que la flecha, la cámara y el trazo nunca se detienen ni saltan.
+   */
+  | { type: 'follow'; along: number; durationMs: number; first: boolean; flyMs: number;
+      camera: { pitch: number; zoom: number; offsetTop: number } }
   | { type: 'arrive'; at: LngLat; pulseMs: number };
 
 /** Eventos del mapa hacia la app. */

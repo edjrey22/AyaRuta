@@ -54,6 +54,9 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
     map.addSource('ruta-hecha',{type:'geojson',data:EMPTY});
     map.addSource('destino',{type:'geojson',data:EMPTY});
     var w=function(a,b){return ['interpolate',['exponential',2],['zoom'],13,a,18,b];};
+    // La calle completa por donde va la ruta, resaltada con el ancho de la vía.
+    map.addLayer({id:'ruta-calle',type:'line',source:'ruta',layout:{'line-cap':'round','line-join':'round'},
+      paint:{'line-color':color.gradient[4],'line-width':w(8,44),'line-opacity':.22}});
     map.addLayer({id:'ruta-halo',type:'line',source:'ruta',layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':color.gradient[4],'line-width':w(10,60),'line-blur':w(6,30),'line-opacity':color.glowOpacity}});
     map.addLayer({id:'ruta-hecha',type:'line',source:'ruta-hecha',layout:{'line-cap':'round','line-join':'round'},
@@ -70,6 +73,47 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
     puck=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(BOOT.center).addTo(map);
     return puck;
   }
+  // ---- Seguimiento continuo: la flecha, la cámara y el trazo avanzan en cada cuadro ----
+  var R=null, F={shown:0,from:0,to:0,t0:0,dur:0,bearing:null,flying:false,raf:0,last:0,cam:null,drawn:-1};
+  window.__ayaFollow=F; // inspección en pruebas de suavidad
+  var RAD=Math.PI/180;
+  function hav(a,b){ var dLa=(b[1]-a[1])*RAD, dLo=(b[0]-a[0])*RAD; var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[1]*RAD)*Math.cos(b[1]*RAD)*Math.sin(dLo/2)*Math.sin(dLo/2); return 12742000*Math.asin(Math.min(1,Math.sqrt(h))); }
+  function brg(a,b){ var y=Math.sin((b[0]-a[0])*RAD)*Math.cos(b[1]*RAD); var x=Math.cos(a[1]*RAD)*Math.sin(b[1]*RAD)-Math.sin(a[1]*RAD)*Math.cos(b[1]*RAD)*Math.cos((b[0]-a[0])*RAD); return (Math.atan2(y,x)/RAD+360)%360; }
+  function setGeometry(c){ var cum=[0]; for(var i=1;i<c.length;i++) cum.push(cum[i-1]+hav(c[i-1],c[i])); R={c:c,cum:cum,len:cum[cum.length-1]}; }
+  function at(s){ var c=R.c, cum=R.cum, n=c.length; if(n<2) return {p:c[0],i:0}; s=Math.max(0,Math.min(R.len,s)); var i=0; while(i<n-2 && cum[i+1]<s) i++; var L=cum[i+1]-cum[i], t=L?(s-cum[i])/L:0; return {p:[c[i][0]+(c[i+1][0]-c[i][0])*t, c[i][1]+(c[i+1][1]-c[i][1])*t], i:i}; }
+  function turn(a,b){ return ((b-a+540)%360)-180; }
+  function stopFollow(){ cancelAnimationFrame(F.raf); F.raf=0; }
+  // Posición mostrada en el instante now (no la del último cuadro, que puede ser vieja).
+  function alongAt(now){ var k=F.dur>0?Math.min(1,(now-F.t0)/F.dur):1; return F.from+(F.to-F.from)*k; }
+  function frame(now){
+    F.raf=requestAnimationFrame(frame);
+    if(!R || F.flying) return;
+    var s=alongAt(now); F.shown=s;
+    var here=at(s), ahead=at(Math.min(R.len,s+25));
+    var target=hav(here.p,ahead.p)>1?brg(here.p,ahead.p):(F.bearing||0);
+    var dt=F.last?Math.min(100,now-F.last):16; F.last=now;
+    // El rumbo gira de forma suave en las esquinas (suavizado exponencial, ~0,4 s).
+    F.bearing=F.bearing==null?target:(F.bearing+turn(F.bearing,target)*Math.min(1,dt/400)+360)%360;
+    ensurePuck().setLngLat(here.p).setRotation(F.bearing);
+    var cam=F.cam; map.jumpTo({center:here.p,bearing:F.bearing,pitch:cam.pitch,zoom:cam.zoom,padding:{top:cam.offsetTop||0,bottom:0,left:0,right:0}});
+    if(Math.abs(s-F.drawn)>0.5){ F.drawn=s; src('ruta-hecha').setData(line(R.c.slice(0,here.i+1).concat([here.p]))); src('ruta').setData(line([here.p].concat(R.c.slice(here.i+1)))); }
+  }
+  function follow(m){
+    if(!R) return;
+    F.cam=m.camera;
+    if(m.first){
+      var s0=at(m.along), a0=at(Math.min(R.len,m.along+25));
+      F.shown=F.from=F.to=m.along; F.bearing=brg(s0.p,a0.p); F.dur=0;
+      if(m.flyMs>0){ F.flying=true; map.easeTo({center:s0.p,bearing:F.bearing,pitch:m.camera.pitch,zoom:m.camera.zoom,padding:{top:m.camera.offsetTop||0,bottom:0,left:0,right:0},duration:m.flyMs});
+        setTimeout(function(){ F.flying=false; F.t0=performance.now(); F.last=0; }, m.flyMs); }
+    } else {
+      // Parte de lo que se ve ahora: nunca salta ni retrocede.
+      var now=performance.now(), cur=F.flying?F.shown:alongAt(now);
+      F.from=cur; F.to=Math.max(cur,m.along); F.t0=now; F.dur=m.durationMs;
+    }
+    if(!F.raf) F.raf=requestAnimationFrame(frame);
+  }
+
   var api={
     setPalette:function(m){
       color=m.route; document.body.style.background=m.background;
@@ -77,6 +121,7 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
     },
     setRoute:function(m){
       cancelAnimationFrame(drawRaf);
+      stopFollow(); setGeometry(m.coords); F.bearing=null;
       src('ruta').setData(line(m.coords)); src('ruta-hecha').setData(EMPTY);
       src('destino').setData({type:'Feature',geometry:{type:'Point',coordinates:m.coords[m.coords.length-1]},properties:{}});
       var b=new maplibregl.LngLatBounds(m.coords[0],m.coords[0]); m.coords.forEach(function(c){b.extend(c);});
@@ -90,9 +135,11 @@ html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${o.palette.
       } else map.setPaintProperty('ruta','line-gradient',color.gradient);
     },
     setProgress:function(m){ src('ruta-hecha').setData(line(m.done)); src('ruta').setData(line(m.rest)); },
-    setPuck:function(m){ ensurePuck().setLngLat(m.at).setRotation(m.heading); },
+    setPuck:function(m){ stopFollow(); ensurePuck().setLngLat(m.at).setRotation(m.heading); },
     camera:function(m){ var t=m.target; map.easeTo({center:t.center,bearing:t.bearing,pitch:t.pitch,zoom:t.zoom,padding:{top:t.offsetTop||0,bottom:0,left:0,right:0},duration:t.duration,easing:function(x){return x;}}); },
+    follow:function(m){ follow(m); },
     arrive:function(m){
+      stopFollow(); if(R){ src('ruta-hecha').setData(line(R.c)); src('ruta').setData(EMPTY); }
       if(m.pulseMs<=0) return; var t0=performance.now();
       (function step(now){ var t=Math.min(1,(now-t0)/m.pulseMs);
         map.setPaintProperty('destino-halo','circle-radius',20+40*t); map.setPaintProperty('destino-halo','circle-opacity',.35*(1-t));

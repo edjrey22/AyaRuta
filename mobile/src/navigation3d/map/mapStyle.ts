@@ -3,6 +3,8 @@ import type { MapPalette } from '../domain/theme';
 /** Teselas vectoriales de OpenStreetMap (OpenFreeMap, esquema OpenMapTiles, ODbL 1.0). */
 export const DEFAULT_TILES_URL = 'https://tiles.openfreemap.org/planet';
 export const MAPLIBRE_VERSION = '5.24.1';
+/** Fuentes de las etiquetas (mismo servicio de teselas). */
+export const DEFAULT_GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 
 const MAJOR = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
 const ROAD_CLASSES = [...MAJOR, 'minor', 'service', 'street', 'residential', 'unclassified', 'living_street'];
@@ -12,12 +14,14 @@ const width = (major: number, minor: number, k: number) =>
     18, ['match', ['get', 'class'], MAJOR, major * k, minor * k]];
 
 /**
- * Estilo MapLibre propio: solo fondo, vías y edificios en 3D. Menos capas que un estilo general
+ * Estilo MapLibre propio: fondo, vías con borde y nombre, y edificios en 3D semitransparentes
+ * para que la calle de la ruta se vea siempre. Menos capas que un estilo general
  * significa menos datos y menos trabajo de GPU en el teléfono (criterio 8).
  */
-export function buildStyle(p: MapPalette, tilesUrl: string = DEFAULT_TILES_URL) {
+export function buildStyle(p: MapPalette, tilesUrl: string = DEFAULT_TILES_URL, glyphsUrl: string = DEFAULT_GLYPHS_URL) {
   return {
     version: 8,
+    glyphs: glyphsUrl,
     sources: { osm: { type: 'vector', url: tilesUrl, attribution: '© OpenStreetMap' } },
     layers: [
       { id: 'fondo', type: 'background', paint: { 'background-color': p.background } },
@@ -43,6 +47,14 @@ export function buildStyle(p: MapPalette, tilesUrl: string = DEFAULT_TILES_URL) 
           'fill-extrusion-vertical-gradient': true,
         },
       },
+      {
+        id: 'nombres-vias', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 15,
+        layout: {
+          'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']],
+          'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-max-angle': 30,
+        },
+        paint: { 'text-color': p.label, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.5 },
+      },
     ],
   };
 }
@@ -66,6 +78,9 @@ export function paletteUpdates(p: MapPalette): [string, string, unknown][] {
     ['vias', 'line-color', p.road],
     ['edificios-3d', 'fill-extrusion-color', p.building],
     ['edificios-3d', 'fill-extrusion-opacity', p.buildingOpacity],
+    ['nombres-vias', 'text-color', p.label],
+    ['nombres-vias', 'text-halo-color', p.labelHalo],
+    ['ruta-calle', 'line-color', p.route],
     ['ruta-halo', 'line-color', p.route],
     ['ruta-halo', 'line-opacity', r.glowOpacity],
     ['ruta-hecha', 'line-color', r.done],

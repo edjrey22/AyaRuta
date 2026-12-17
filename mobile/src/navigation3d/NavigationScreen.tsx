@@ -9,7 +9,7 @@ import { clockAfter, formatDistance } from '../utils/format';
 import { ManeuverCard } from './components/ManeuverCard';
 import { NavNotice } from './components/NavNotice';
 import { TripBar } from './components/TripBar';
-import { bearing, splitAt } from './domain/geo';
+import { bearing } from './domain/geo';
 import { duration, followCamera } from './domain/motion';
 import { nextThemeMode, resolvePalette, type ThemeMode, themeModeLabel } from './domain/theme';
 import { Map3D, type Map3DHandle } from './map/Map3D';
@@ -60,15 +60,21 @@ export function NavigationScreen({
     firstFollow.current = true;
   }, [mapReady, trip, reduceMotion, insets.bottom]);
 
-  // En marcha: tramo recorrido, flecha del conductor y cámara detrás.
+  // En marcha: el mapa interpola de forma continua la flecha, la cámara detrás y el trazo recorrido.
+  // Fuera de ruta, la flecha se ubica en la posición real del GPS.
   useEffect(() => {
     if (!mapReady || state.phase !== 'navigating' || !state.position) return;
-    const { done, rest } = splitAt(trip.poly, state.along);
-    map.current?.send({ type: 'setProgress', done, rest });
-    map.current?.send({ type: 'setPuck', at: state.position, heading: state.heading });
-    map.current?.send({ type: 'camera', target: followCamera(state.position, state.heading, reduceMotion, firstFollow.current) });
+    if (state.offRouteReadings > 0) {
+      map.current?.send({ type: 'setPuck', at: state.position, heading: state.heading });
+      return;
+    }
+    const cam = followCamera(state.position, state.heading, reduceMotion, firstFollow.current);
+    map.current?.send({
+      type: 'follow', along: state.along, durationMs: duration('follow', reduceMotion), first: firstFollow.current,
+      flyMs: duration('startNavigation', reduceMotion), camera: { pitch: cam.pitch, zoom: cam.zoom, offsetTop: cam.offsetTop },
+    });
     firstFollow.current = false;
-  }, [mapReady, state.phase, state.along, state.position, state.heading, trip, reduceMotion]);
+  }, [mapReady, state.phase, state.along, state.position, state.heading, state.offRouteReadings, trip, reduceMotion]);
 
   useEffect(() => {
     if (!mapReady || state.phase !== 'arrived') return;

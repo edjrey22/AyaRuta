@@ -6,11 +6,10 @@ appId: pe.ayaruta.app
 - runFlow: 01_registro_login.yaml
 - tapOn: { id: "origin-caceres" }
 - tapOn: { id: "dest-castilla" }
+# La vista 3D se abre sola al calcular la ruta (no hay un botón para elegirla).
 - extendedWaitUntil:
-    visible: { id: "route-summary" }
+    visible: { id: "nav-preview" }
     timeout: 10000
-- tapOn: { id: "start-3d" }
-- assertVisible: { id: "nav-preview" }
 - assertVisible: "Iniciar navegación"
 - takeScreenshot: navegacion_3d_vista_previa
 - tapOn: { id: "theme-toggle" }

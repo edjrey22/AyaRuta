@@ -4,10 +4,11 @@ import { buildMapHtml } from '../src/navigation3d/map/mapHtml';
 import { buildStyle, DEFAULT_TILES_URL, paletteUpdates, routePaint } from '../src/navigation3d/map/mapStyle';
 import { paletteCommand, parseMapEvent } from '../src/navigation3d/map/messages';
 
-it('el estilo solo tiene fondo, vías y edificios en 3D con la altura de OSM', () => {
+it('el estilo tiene fondo, vías con nombre y edificios en 3D con la altura de OSM', () => {
   const st = buildStyle(DAY);
   expect(st.sources.osm).toEqual({ type: 'vector', url: DEFAULT_TILES_URL, attribution: '© OpenStreetMap' });
-  expect(st.layers.map((l) => l.id)).toEqual(['fondo', 'vias-borde', 'vias', 'edificios-3d']);
+  expect(st.layers.map((l) => l.id)).toEqual(['fondo', 'vias-borde', 'vias', 'edificios-3d', 'nombres-vias']);
+  expect(st.glyphs).toContain('{fontstack}/{range}.pbf');
   const b = st.layers[3] as { type: string; paint: Record<string, unknown> };
   expect(b.type).toBe('fill-extrusion');
   expect(b.paint['fill-extrusion-height']).toEqual(['coalesce', ['get', 'render_height'], 6]);
@@ -27,6 +28,19 @@ it('cambia de paleta con actualizaciones de pintura, sin recrear el mapa', () =>
   expect(paletteCommand(NIGHT)).toMatchObject({ type: 'setPalette', background: NIGHT.background, updates: u });
 });
 
+it('los edificios son semitransparentes y las vías se distinguen del suelo (la calle de la ruta se ve)', () => {
+  for (const p of [DAY, NIGHT]) {
+    expect(p.buildingOpacity).toBeLessThanOrEqual(0.8);
+    expect(p.road).not.toBe(p.building);
+    expect(p.road).not.toBe(p.background);
+    expect(p.roadCasing).not.toBe(p.background);
+  }
+  const html = buildMapHtml({ center: [-74.224, -13.159], palette: DAY, libJs: 'l.js', libCss: 'l.css' });
+  // la calle de la ruta se resalta con el ancho de la vía, debajo de la línea de la ruta
+  expect(html.indexOf("id:'ruta-calle'")).toBeGreaterThan(-1);
+  expect(html.indexOf("id:'ruta-calle'")).toBeLessThan(html.indexOf("id:'ruta',"));
+});
+
 it('la página dibuja la ruta después de los edificios y expone el puente AyaNav', () => {
   const html = buildMapHtml({ center: [-74.224, -13.159], palette: DAY, libJs: 'lib.js', libCss: 'lib.css' });
   expect(html).toContain('<script src="lib.js"></script>');
@@ -35,6 +49,13 @@ it('la página dibuja la ruta después de los edificios y expone el puente AyaNa
   // las capas propias se agregan al cargar, encima del estilo base
   expect(html.indexOf("map.addLayer({id:'ruta'")).toBeGreaterThan(-1);
   expect(html).toContain('No se pudo cargar el mapa 3D (sin conexión)');
+});
+
+it('la página interpola el seguimiento cuadro a cuadro desde lo que muestra, sin retroceder', () => {
+  const html = buildMapHtml({ center: [-74.224, -13.159], palette: DAY, libJs: 'l.js', libCss: 'l.css' });
+  expect(html).toContain('requestAnimationFrame(frame)');
+  expect(html).toContain('F.from=cur; F.to=Math.max(cur,m.along)');
+  expect(html).toContain('map.jumpTo(');
 });
 
 it('interpreta solo los eventos conocidos del mapa', () => {
