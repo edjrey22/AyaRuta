@@ -24,14 +24,18 @@
    desarrollo) la posición avanza sobre la ruta a 30 km/h. Maestro usa este modo porque los emuladores no
    reciben GPS real de forma reproducible.
 
-## Paletas
+## Paletas (colores del Arco del Triunfo, logo «Arco y espadaña»)
 | Elemento | Día | Noche |
 |---|---|---|
-| Fondo | `#E9EEF3` | `#0D1524` |
-| Vías | `#FFFFFF` sobre borde `#D3DAE3` | `#26344F` |
-| Edificios | `#FFFFFF` (opacidad 0,92) | `#2A3A5A` |
-| Ruta | degradado `#3D6BE0` → `#6F95F0` | `#3F7BFF` → `#8FB4FF` con halo |
-| Tramo recorrido | `#AEB8C7` | `#46536B` |
+| Suelo | `#E7E1D7` (moldura cálida) | `#0D1524` |
+| Vías | `#FFFFFF` con borde `#B5A999` y nombre | `#3A4D73` con nombre |
+| Edificios | `#F4F0EA` moldura, opacidad 0,72 | `#22314D`, opacidad 0,8 |
+| Ruta | azul retablo `#2B50AA` → cielo `#3D7CB0`, calzada resaltada | `#3F7BFF` → `#8FB4FF` con halo |
+| Tramo recorrido | `#B3ACA2` | `#5A6680` |
+| Destino | rojo del arco `#B83A2E` | `#E0675B` |
+| Aviso / positivo | ocre `#8A5E0A` / cerro `#3F6B4A` | ocre `#E2AE34` / `#8CC29A` |
+
+La ruta es el único color con croma alto del mapa (prueba en `navTheme.test.ts`): así conserva el resalte.
 
 ## Escalabilidad del frontend (criterio 8)
 - El costo de dibujar recae en la GPU del teléfono; el servidor no recibe peticiones extra por navegar.

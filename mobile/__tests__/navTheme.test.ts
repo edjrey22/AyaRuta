@@ -27,6 +27,17 @@ it('aplica las duraciones de la spec y las anula con reducir movimiento', () => 
   expect(duration('routeDraw', true)).toBe(0);
 });
 
+it('la ruta conserva el resalte: es el color con más croma y se distingue del destino y del suelo', () => {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  // croma (máx − mín): cuánto color tiene, sin inflar los tonos casi negros
+  const sat = (h: string) => { const c = rgb(h); return Math.max(...c) - Math.min(...c); };
+  for (const p of [DAY, NIGHT]) {
+    for (const other of [p.background, p.road, p.building, p.routeDone]) expect(sat(p.route)).toBeGreaterThan(sat(other) + 0.3);
+    expect(p.route).not.toBe(p.destination);
+  }
+  expect(DAY.destination).toBe('#B83A2E'); // rojo del Arco del Triunfo
+});
+
 it('el texto blanco de las tarjetas cumple contraste AA (≥ 4,5:1) sobre el color de acento', () => {
   const lum = (hex: string) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -39,5 +50,6 @@ it('el texto blanco de las tarjetas cumple contraste AA (≥ 4,5:1) sobre el col
     expect(ratio(p.ink, p.card)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(p.inkSoft, p.card)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(p.warn, p.card)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(p.ok, p.card)).toBeGreaterThanOrEqual(4.5);
   }
 });

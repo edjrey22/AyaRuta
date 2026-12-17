@@ -135,7 +135,7 @@ export function NavigationScreen({
               {Math.max(1, Math.round(route.eta_s / 60))} min
               <Text style={[s.meta, { color: palette.inkSoft }]}>  Llegas {clockAfter(route.eta_s, now())}, {formatDistance(route.distance_m)}</Text>
             </Text>
-            {saving && <Text testID="nav-fastest" style={[s.tag, { color: palette.name === 'night' ? '#4CC38A' : '#1F7A5A' }]}>● Camino más rápido ahora</Text>}
+            {saving && <Text testID="nav-fastest" style={[s.tag, { color: palette.ok }]}>● Camino más rápido ahora</Text>}
             <Pressable testID="start-nav" accessibilityRole="button" accessibilityLabel="Iniciar navegación"
               onPress={nav.start} style={({ pressed }) => [s.primary, { backgroundColor: palette.accent }, pressed && { opacity: 0.85 }]}>
               <Text style={s.primaryText}>Iniciar navegación</Text>
